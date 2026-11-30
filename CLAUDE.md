@@ -19,9 +19,8 @@ push. The live site is llmleaders.win (and www); the domain is attached in Cloud
   Commit with a GitHub no-reply address.
 - Commits and pushes are fine without asking. A push to `main` goes live. `git pull` first (the Action commits daily).
 - No npm packages. Plain JavaScript (ES modules in `scripts/`, one plain script in `public/js/`).
-- No cookies or localStorage, so no consent banner is needed. Keep it that way. The theme button
-  (`public/js/theme.js`) passes the choice along links instead of saving it, because the privacy policy says nothing is
-  stored on the device. Visitor statistics are anonymous: the
+- No cookies, and nothing in localStorage except the theme choice, so no consent banner is needed. Keep it that way. The theme button
+  (`public/js/theme.js`) saves only "light" or "dark", only when pressed; the privacy policy describes exactly that. Visitor statistics are anonymous: the
   script is served first-party at `/_p/script.js` by another Worker, and `/_p/` must stay free on this site.
 - The privacy policy, the statistics script and the footer credit are added at deploy time from Cloudflare build
   variables (README, Hosting), so nothing personal is in the repo. Don't edit the policy here. If the site starts
