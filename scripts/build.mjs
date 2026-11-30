@@ -22,7 +22,7 @@ await cp(path.join(ROOT, 'public'), DIST, { recursive: true });
 
 // Styles and scripts get a content hash, so they can be cached for a year.
 const hashes = {};
-for (const f of ['/css/style.css', '/js/home.js', '/js/compare.js']) hashes[f] = createHash('sha1').update(await readFile(path.join(DIST, f))).digest('hex').slice(0, 8);
+for (const f of ['/css/style.css', '/js/theme.js', '/js/home.js', '/js/compare.js']) hashes[f] = createHash('sha1').update(await readFile(path.join(DIST, f))).digest('hex').slice(0, 8);
 
 // Set on Cloudflare, not in this public repo. Visitor statistics are only added together with the
 // privacy policy that explains them, and a live deploy without it fails.
