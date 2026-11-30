@@ -9,11 +9,13 @@ features, sources, scoring or setup change.
 ## Hosting
 
 Public GitHub repo. A daily GitHub Action commits new scores to `main`, and Cloudflare Workers Builds deploys every
-push. The custom domain is attached in Cloudflare, so it isn't in `wrangler.jsonc`.
+push. The live site is llmleaders.win (and www); the domain is attached in Cloudflare, not in
+`wrangler.jsonc`, so deploys don't need access to its zone.
 
 ## Working rules
 
-- **This repo is public: no personal information in it.** No real names, email addresses, local paths or other sites.
+- **This repo is public: no personal information in it.** No real names, email addresses, local paths or other sites
+  (llmleaders.win is fine).
   Commit with a GitHub no-reply address.
 - Commits and pushes are fine without asking. A push to `main` goes live. `git pull` first (the Action commits daily).
 - No npm packages. Plain JavaScript (ES modules in `scripts/`, one plain script in `public/js/`).

@@ -1,6 +1,8 @@
 # llmrankings
 
-Merges LLM benchmark scores from several public sources into one ranking, shown on a static website.
+Merges LLM benchmark scores from several public sources into one ranking, shown on a static website:
+**[llmleaders.win](https://llmleaders.win)**, updated daily.
+
 Plain Node and plain JavaScript. No npm packages, API keys, cookies or tracking.
 
 ## Start
@@ -101,7 +103,8 @@ test/                     tests
    them to `main`.
 2. Cloudflare Workers Builds deploys every push to `main` (`npx wrangler deploy`, no build command).
 
-`wrangler.jsonc` serves `public/` as static assets. The custom domain is attached to the Worker in Cloudflare.
+`wrangler.jsonc` serves `public/` as static assets. The domain (llmleaders.win and www)
+is attached to the Worker in Cloudflare.
 
 Because of the daily commit, run `git pull` before working on the project.
 
