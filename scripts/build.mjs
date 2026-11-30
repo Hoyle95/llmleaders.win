@@ -1,4 +1,5 @@
-// Builds the whole site into dist/ from data/ and public/. Runs on every deploy; needs no network.
+// Builds the whole site into dist/ from data/ and public/. Runs on every deploy. Only the privacy policy
+// needs the network, and only when PRIVACY_URL is set (see README, Hosting).
 import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,7 @@ import path from 'node:path';
 import { SITE, NAME, esc, link, day, price, ordinal, list, num, bar, result, layout } from './lib/html.mjs';
 import { CATS, BUDGET, buildView, rankChart, valueChart } from './lib/view.mjs';
 import { slugify } from './lib/slugs.mjs';
+import { get } from './lib/util.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -21,7 +23,18 @@ await cp(path.join(ROOT, 'public'), DIST, { recursive: true });
 // Styles and scripts get a content hash, so they can be cached for a year.
 const hashes = {};
 for (const f of ['/css/style.css', '/js/home.js', '/js/compare.js']) hashes[f] = createHash('sha1').update(await readFile(path.join(DIST, f))).digest('hex').slice(0, 8);
-const ctx = { data, asset: f => `${f}?v=${hashes[f]}` };
+
+// Set on Cloudflare, not in this public repo. Visitor statistics are only added together with the
+// privacy policy that explains them, and a live deploy without it fails.
+const { PRIVACY_URL, CREDIT_NAME, CREDIT_URL, WORKERS_CI } = process.env;
+if (WORKERS_CI && !(PRIVACY_URL && CREDIT_NAME && CREDIT_URL)) throw new Error('PRIVACY_URL, CREDIT_NAME and CREDIT_URL must be set for a live deploy.');
+let policy = null;
+if (PRIVACY_URL) {
+  policy = await (await get(PRIVACY_URL)).text();
+  if (!/<h1>\s*Privacy policy/.test(policy) || !policy.includes('</html>')) throw new Error('PRIVACY_URL did not return the privacy policy.');
+  await writeFile(path.join(DIST, 'privacy.html'), policy);
+}
+const ctx = { data, asset: f => `${f}?v=${hashes[f]}`, stats: !!policy, credit: CREDIT_NAME && CREDIT_URL ? { name: CREDIT_NAME, url: CREDIT_URL } : null };
 
 const written = [];
 async function page(p) {
@@ -280,10 +293,7 @@ await page({
 <h3>How often is it updated?</h3><p>Every day. Some sources publish less often than that.</p>
 <h3>Why does the order differ from other leaderboards?</h3><p>Most leaderboards run one test or collect one kind of vote. This one combines ${data.benchmarks.length} of them.</p>`,
 });
-await page({
-  path: '/privacy', title: `Privacy | ${NAME}`, description: `${NAME} sets no cookies and doesn't track you.`, h1: 'Privacy', crumbs: [['Privacy', '/privacy']],
-  body: `<p>This website sets no cookies, stores nothing on your device, has no accounts and no adverts, and doesn't track you.</p><p>It's hosted by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>. Like any web host, Cloudflare processes your IP address to deliver pages to you and to protect the website from attacks.</p><p>Links lead to other websites, which have their own policies. Questions? Email hello@llmleaders.win.</p>`,
-});
+if (!policy) await page({ path: '/privacy', noindex: true, title: `Privacy policy | ${NAME}`, description: 'Added when the site is deployed.', h1: 'Privacy policy', body: '<p>The privacy policy is added when the site is deployed.</p>' });
 await page({ path: '/404', noindex: true, title: `Page not found | ${NAME}`, description: 'This page does not exist.', h1: 'Page not found', body: '<p>That page doesn\'t exist, or the model is no longer ranked.</p><p><a class="button" href="/">See the leaderboard</a></p>' });
 
 // ---------- Data files, sitemap, robots ----------

@@ -7,10 +7,12 @@ import { SITE } from './lib/html.mjs';
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const files = (await readdir(DIST, { recursive: true, withFileTypes: true })).filter(f => f.isFile()).map(f => path.relative(DIST, path.join(f.parentPath, f.name)).replaceAll('\\', '/'));
 const have = new Set(files.flatMap(f => ['/' + f, '/' + f.replace(/\.html$/, '')]).concat('/'));
+have.add('/_p/script.js'); // visitor statistics, served by another Worker
 const bad = [], titles = new Map(), descriptions = new Map(), linked = new Set(['/']);
 const unescape = s => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
-for (const f of files.filter(x => x.endsWith('.html'))) {
+// The privacy policy is a shared document with its own layout.
+for (const f of files.filter(x => x.endsWith('.html') && x !== 'privacy.html')) {
   const html = await readFile(path.join(DIST, f), 'utf8');
   const one = (re, what) => { const m = [...html.matchAll(re)]; if (m.length !== 1) bad.push(`${f}: ${m.length} ${what}`); return unescape(m[0]?.[1] || ''); };
   const title = one(/<title>([^<]*)<\/title>\n<meta name="description"/g, 'titles'), desc = one(/<meta name="description" content="([^"]*)"/g, 'descriptions');

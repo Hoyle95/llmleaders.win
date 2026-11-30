@@ -19,7 +19,11 @@ push. The live site is llmleaders.win (and www); the domain is attached in Cloud
   Commit with a GitHub no-reply address.
 - Commits and pushes are fine without asking. A push to `main` goes live. `git pull` first (the Action commits daily).
 - No npm packages. Plain JavaScript (ES modules in `scripts/`, one plain script in `public/js/`).
-- No cookies, localStorage or tracking. The theme follows the system setting.
+- No cookies or localStorage, so no consent banner is needed. Keep it that way. Visitor statistics are anonymous: the
+  script is served first-party at `/_p/script.js` by another Worker, and `/_p/` must stay free on this site.
+- The privacy policy, the statistics script and the footer credit are added at deploy time from Cloudflare build
+  variables (README, Hosting), so nothing personal is in the repo. Don't edit the policy here. If the site starts
+  collecting anything new, the shared policy has to cover it first.
 - British English on the page, in plain words.
 - Keyless, free sources only. Nothing that needs an account.
 - Source data is untrusted: the page sets it as text, never HTML, and only links `https://` URLs.
@@ -91,4 +95,3 @@ Analysis's own API (needs a key), Aider (last run October 2025) and the SWE-benc
 
 - Terms: Epoch and Arena are CC BY 4.0. Nothing clear on reuse was found for LiveBench, OpenRouter or Design Arena.
   Artificial Analysis needs credit and says to contact them about redistribution.
-- Visitor statistics are not set up.

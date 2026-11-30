@@ -3,7 +3,7 @@
 Merges LLM benchmark scores from several public sources into one ranking, shown on a static website with a page per model:
 **[llmleaders.win](https://llmleaders.win)**, updated daily.
 
-Plain Node and plain JavaScript. No npm packages, API keys, cookies or tracking.
+Plain Node and plain JavaScript. No npm packages, API keys or cookies. Visitor statistics on the live site are anonymous.
 
 ## Start
 
@@ -123,7 +123,16 @@ data/cache/                 last good copy of each source
 3. The job waits for the new version to go live, then tells search engines through IndexNow.
 
 `wrangler.jsonc` serves `dist/` as static assets. The domain (llmleaders.win, with www redirecting to it) is attached
-to the Worker in Cloudflare. Because of the daily commit, run `git pull` before working on the project.
+to the Worker in Cloudflare. Three build variables are set on the Cloudflare trigger rather than in this repo, and a live deploy fails without them:
+
+| Variable | What |
+|---|---|
+| `PRIVACY_URL` | Where the privacy policy is copied from at build time. Setting it also adds the visitor statistics script |
+| `CREDIT_NAME`, `CREDIT_URL` | The "Made by" link in the footer |
+
+Without them (locally, or in a fork) the site builds with a placeholder policy, no credit and no statistics.
+
+Because of the daily commit, run `git pull` before working on the project.
 
 ## Data
 
