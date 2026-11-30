@@ -23,6 +23,9 @@ push. The live site is llmleaders.win (and www); the domain is attached in Cloud
   (`public/js/theme.js`) saves only "light" or "dark", only when pressed; the privacy policy describes exactly that. The note beside it must be visible before
   pressing: EU guidance (WP194, 3.6) needs that to keep a preference longer than a session without a banner. Visitor statistics are anonymous: the
   script is served first-party at `/_p/script.js` by another Worker, and `/_p/` must stay free on this site.
+- **Block the tracker when testing the live site in a browser**, or the test counts as a visitor. Block `*/_p/*` before
+  opening the first page (CDP `Network.setBlockedURLs`, Playwright `route.abort()`), and never disguise a headless
+  browser's user agent. Localhost and curl are not counted.
 - The privacy policy, the statistics script and the footer credit are added at deploy time from Cloudflare build
   variables (README, Hosting), so nothing personal is in the repo. Don't edit the policy here. If the site starts
   collecting anything new, the shared policy has to cover it first.
