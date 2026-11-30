@@ -67,7 +67,7 @@ ${data.map(ld).join('\n')}
 <header class="top"><div class="wrap">
 <a class="brand" href="/">${NAME}</a>
 <nav aria-label="Main">${NAV.map(([p, t]) => `<a href="${p}"${p === page.path || (p !== '/' && page.path.startsWith(p + '/')) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<button id="theme" type="button" hidden><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+<button id="theme" type="button" aria-describedby="theme-note" hidden><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button><span id="theme-note">Saves your choice on this device</span>
 </div></header>
 <main id="main" class="wrap">
 ${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leaderboard</a>${crumbs.map(([n, p], i) => ` › ${i === crumbs.length - 1 ? `<span>${esc(n)}</span>` : `<a href="${p}">${esc(n)}</a>`}`).join('')}</nav>` : ''}

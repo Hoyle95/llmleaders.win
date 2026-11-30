@@ -41,10 +41,15 @@ a.button { border-color: var(--bar); }
 .top nav a { color: var(--muted); text-decoration: none; padding: 4px 0; }
 .top nav a:hover, .top nav [aria-current] { color: var(--ink); }
 .top nav [aria-current] { box-shadow: 0 2px 0 var(--bar); }
-#theme { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+#theme { display: grid; place-items: center; width: 36px; height: 36px; order: 2; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
 #theme:hover { border-color: var(--bar); }
 #theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #theme[data-now=light] .sun, #theme[data-now=dark] .moon { display: none; }
+/* Must be readable before the button is pressed (see CLAUDE.md): on hover, on focus, always on touchscreens. */
+#theme-note { order: 1; margin-left: auto; max-width: 130px; font-size: .75rem; line-height: 1.25; text-align: right; color: var(--muted); visibility: hidden; }
+#theme:hover + #theme-note, #theme:focus-visible + #theme-note { visibility: visible; }
+@media (any-pointer: coarse) { #theme-note { visibility: visible; } }
+#theme[hidden] + #theme-note { display: none; }
 .crumbs { margin-top: 16px; font-size: .85rem; color: var(--muted); }
 footer { margin-top: 56px; padding: 18px 0 32px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
 footer p { max-width: none; }
@@ -152,10 +157,14 @@ figcaption { font-size: .85rem; color: var(--muted); }
 @media (max-width: 700px) {
   .wrap { padding-left: 14px; padding-right: 14px; }
   h1 { font-size: 1.55rem; }
-  .top nav { order: 1; flex-basis: 100%; }
+  .top nav { order: 3; flex-basis: 100%; }
+  .top .wrap { column-gap: 12px; }
   th, td { padding: 8px 7px; }
   .name { min-width: 120px; }
   .picks { grid-template-columns: 1fr 1fr; }
   .table:not(#board) { overflow-x: auto; }
   #org { width: 100%; }
+}
+@media (max-width: 380px) {
+  #theme-note { max-width: 90px; font-size: .7rem; }
 }
