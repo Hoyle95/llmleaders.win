@@ -29,7 +29,7 @@ else {
     const slugs = await read('slugs.json'), today = data.generated.slice(0, 10);
     const changed = data.models.filter(m => slugs[m.key].changed === today).map(m => `/models/${m.slug}`);
     const urlList = ['/', '/best', '/best/coding', '/best/agents', '/best/reasoning', '/best/math', '/best/open-source', '/best/budget', '/best/new', '/value', ...changed].map(p => SITE + p);
-    const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: new URL(SITE).host, key: KEY, urlList }) }).catch(e => ({ status: e.message }));
+    const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }) }).catch(e => ({ status: e.message }));
     console.log(`Live. Told search engines about ${urlList.length} pages (${res.status}).`);
   }
 }
