@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Leaderboard: every benchmark in one list</title>
+  <meta name="description" content="LLM benchmark scores from Epoch AI, Arena, LiveBench, Artificial Analysis and Design Arena, merged into one ranking.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232a78d6' d='M1 9h4v6H1zM6 2h4v13H6zM11 6h4v9h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>LLM Leaderboard</h1>
+    <p id="summary">Loading the latest scores…</p>
+  </header>
+
+  <main>
+    <form id="filters" role="search">
+      <label class="grow">Search <input id="q" type="search" placeholder="Model or company" autocomplete="off"></label>
+      <label>Company <select id="org"><option value="">All</option></select></label>
+      <label>Weights <select id="open"><option value="">Any</option><option value="1">Open</option><option value="0">Closed</option></select></label>
+      <label>Released <select id="age">
+        <option value="">Any time</option><option value="3">Last 3 months</option>
+        <option value="6">Last 6 months</option><option value="12">Last 12 months</option>
+      </select></label>
+    </form>
+
+    <p id="count" aria-live="polite"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Model ranking">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <noscript><p>This page needs JavaScript to show the table.</p></noscript>
+
+    <section>
+      <h2>How the score works</h2>
+      <p>Averaging benchmarks is unfair, because models take different tests. So each benchmark is given a
+        difficulty and each model an ability, fitted together so a hard test counts as hard and missing results
+        don't count against anyone. Benchmarks in a crowded category each count a little less. The best model is
+        set to 100 and the middle of the list to 50.</p>
+      <ul>
+        <li>Each model has one row, using its best result on each benchmark across reasoning-effort settings.</li>
+        <li>The range under a rank is where the model lands in 90% of 150 re-runs with benchmarks picked at random.
+          When ranges overlap, treat the models as roughly tied.</li>
+        <li id="rule"></li>
+        <li>Category columns are on the same scale, but use fewer results, so they're noisier.</li>
+        <li>Epoch's own index (ECI) is shown for comparison and isn't part of the score. The Artificial Analysis
+          Index is part of it, and overlaps a little with some single benchmarks.</li>
+        <li>Prices are OpenRouter's starting price in US dollars per million tokens. Long prompts can cost more.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Sources</h2>
+      <ul id="sources"></ul>
+      <p class="small">Data from Epoch AI, “Capabilities &amp; benchmarking”,
+        <a href="https://epoch.ai/benchmarks">epoch.ai/benchmarks</a>, used under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (rescaled and merged here).
+        Other data belongs to the sources listed. Not affiliated with any of them.</p>
+    </section>
+  </main>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
