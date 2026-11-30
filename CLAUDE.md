@@ -52,7 +52,8 @@ committed). Pages are complete HTML, so search engines need no JavaScript; scrip
 
 ### Data flow
 
-`update.mjs` loads every source in parallel -> `names.mjs` gives each model one key -> `rank.mjs` scores ->
+`update.mjs` loads every source in parallel -> `merge.mjs` joins them, using `names.mjs` to give
+each model one key -> `rank.mjs` scores ->
 `guard.mjs` checks it is plausible -> `data/leaderboard.json`. The site itself makes no outside requests.
 
 ### Scoring (`rank.mjs`)
@@ -65,6 +66,8 @@ committed). Pages are complete HTML, so search engines need no JavaScript; scrip
 - Models with few results are pulled towards the average. To be ranked: 4+ benchmarks in 2+ categories.
 - Rank range: 150 refits on resampled benchmarks, middle 90%, fixed seed.
 - Displayed so the best model is 100 and the middle ranked model is 50.
+- **Combined indices are never scored** (Epoch's ECI, the Artificial Analysis Index): they're built from benchmarks
+  already counted. AA was scored until METHOD 2 and, alone in its category, outweighed every single benchmark.
 - Nothing in the scoring may depend on who made a model. (Claude built this and Claude models rank near the top,
   so keep the method open to checking.)
 - Sanity check when built: 0.98 Spearman correlation with Epoch's ECI over 173 models. They share data, so it isn't
@@ -78,7 +81,7 @@ committed). Pages are complete HTML, so search engines need no JavaScript; scrip
 - Exact must come first: loose-only matching merged o1 with o1-preview, dated GPT-4o snapshots together, and
   DeepSeek V4 Pro 0813 with the earlier V4 Pro.
 - `max` is not stripped as an ending because of models like Qwen3.8-Max.
-- After changing this, check for wrong merges and duplicates in the output as well as running the tests.
+- After changing this, extend `test/merge.test.mjs` and check for wrong merges and duplicates in the output as well as running the tests.
 
 ## Source notes
 

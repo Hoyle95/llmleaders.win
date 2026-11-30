@@ -36,8 +36,8 @@ Each source is listed with a status:
 | `stale` | Couldn't be fetched, so the last good copy in `data/cache/` is used |
 | `failed` | Couldn't be fetched and there is no saved copy |
 
-If no source can be fetched, or the new ranking looks wrong (many models or benchmarks missing, or the order changed
-too much for one day), nothing is changed and the command exits with an error. If the change is right, run
+If no source can be fetched, or the new ranking looks wrong (many models or benchmarks lost or added, or the order
+changed too much for one day), nothing is changed and the command exits with an error. If the change is right, run
 `npm run update -- --force`.
 
 ## All commands
@@ -90,7 +90,7 @@ After a change, run `npm test`, `npm run build` and `npm run check`. If the scor
 | [Epoch AI](https://epoch.ai/benchmarks) | 31 benchmarks, model names, release dates | Zip of CSVs, CC BY 4.0 (credit required) |
 | [Arena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) | Text, vision, documents, WebDev, agent | Hugging Face dataset API |
 | [LiveBench](https://livebench.ai) | 7 suites | CSV the site loads; the release date is read from its script |
-| [OpenRouter](https://openrouter.ai) | Artificial Analysis Index, Design Arena, prices | Models API |
+| [OpenRouter](https://openrouter.ai) | Design Arena, prices, Artificial Analysis Index (comparison only) | Models API |
 
 ## Files
 
@@ -102,6 +102,7 @@ scripts/publish-check.mjs   after the daily push: is it live, tell search engine
 scripts/serve.mjs           local server
 scripts/lib/sources.mjs     what is fetched and from where
 scripts/lib/names.mjs       matches model names between sources
+scripts/lib/merge.mjs       joins the sources into one row per model
 scripts/lib/rank.mjs        the scoring
 scripts/lib/guard.mjs       decides if a new ranking is plausible
 scripts/lib/slugs.mjs       permanent page addresses

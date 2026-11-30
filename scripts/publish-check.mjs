@@ -12,11 +12,13 @@ const problems = [];
 
 // ---------- Did the update and the deploy work? ----------
 
-if (process.env.UPDATE_OK !== 'true') problems.push('The daily update failed, so the scores were not refreshed. See the log of this run.');
+if (process.env.UPDATE !== 'success') problems.push('The daily update failed, so the scores were not refreshed. See the log of this run.');
+else if (process.env.PUSH !== 'success') problems.push('The scores were refreshed, but could not be saved to the repo, so the site was not updated. See the log of this run.');
 else {
   const data = await read('leaderboard.json');
   for (const s of data.sources) {
     if (s.status !== 'ok') problems.push(`${s.name} is "${s.status}"${s.fetched ? ` (last good copy: ${s.fetched.slice(0, 10)})` : ''}.`);
+    if (s.newest && Date.now() - Date.parse(s.newest) > 45 * 864e5) problems.push(`${s.name} has not listed a new model since ${s.newest}, so its data may be frozen.`);
     if (s.asOf && Date.now() - Date.parse(s.asOf) > 75 * 864e5) problems.push(`${s.name} has not published new data since ${s.asOf}.`);
   }
   let live = '';

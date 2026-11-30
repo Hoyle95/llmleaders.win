@@ -13,11 +13,26 @@ const run = f => spawnSync(process.execPath, [path.join(here, f)], { stdio: 'inh
 
 const age = await readFile(path.join(ROOT, 'data', 'leaderboard.json'), 'utf8')
   .then(t => Date.now() - Date.parse(JSON.parse(t).generated)).catch(() => Infinity);
-if (age > 12 * 3600e3) run('update.mjs');
+if (age > 12 * 3600e3 && run('update.mjs').status) console.warn('The refresh failed, so this is the last saved ranking.');
 if (run('build.mjs').status) process.exit(1);
 
 // The same headers as the live site, so problems show up locally.
-const headers = Object.fromEntries((await readFile(path.join(DIST, '_headers'), 'utf8')).split('\n\n')[0].split('\n').slice(1).map(l => l.trim().split(/:\s(.*)/).slice(0, 2)).filter(h => h[0] && h[0] !== 'Strict-Transport-Security'));
+const blocks = (await readFile(path.join(DIST, '_headers'), 'utf8')).replaceAll('\r', '').split(/\n\s*\n/)
+  .map(b => b.split('\n').filter(l => l && !l.startsWith('#'))).filter(b => b.length)
+  .map(([pattern, ...lines]) => ({ pattern, lines: lines.map(l => l.trim()) }));
+function headersFor(p) {
+  const out = {};
+  for (const { pattern, lines } of blocks) {
+    if (pattern.endsWith('*') ? !p.startsWith(pattern.slice(0, -1)) : p !== pattern) continue;
+    for (const l of lines) {
+      if (l.startsWith('! ')) { delete out[l.slice(2).toLowerCase()]; continue; }
+      const [k, v] = l.split(/:\s(.*)/);
+      out[k.toLowerCase()] = v;
+    }
+  }
+  delete out['strict-transport-security'];
+  return out;
+}
 
 async function find(p) {
   if (p.endsWith('/')) p += 'index.html';
@@ -32,9 +47,9 @@ async function find(p) {
 
 createServer(async (req, res) => {
   try {
-    const hit = await find(decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    const p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname), hit = await find(p);
     const { body, type } = hit || await find('/404');
-    res.writeHead(hit ? 200 : 404, { ...headers, 'content-type': type, 'cache-control': 'no-store' }).end(body);
+    res.writeHead(hit ? 200 : 404, { ...headersFor(p), 'content-type': type, 'cache-control': 'no-store' }).end(body);
   } catch {
     res.writeHead(400).end('Bad request');
   }

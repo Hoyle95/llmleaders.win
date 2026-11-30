@@ -149,7 +149,7 @@ figcaption { font-size: .85rem; color: var(--muted); }
 @media (max-width: 1080px) {
   #filters .narrow { display: grid; }
   #board [class^=c-]:not(.c-pick) { display: none; }
-  #board[data-show=score] .c-score, #board[data-show=general] .c-general, #board[data-show=coding] .c-coding,
+  #board[data-show=score] .c-score, #board[data-show=aa] .c-aa, #board[data-show=coding] .c-coding,
   #board[data-show=agents] .c-agents, #board[data-show=reasoning] .c-reasoning, #board[data-show=math] .c-math,
   #board[data-show=preference] .c-preference, #board[data-show=eci] .c-eci, #board[data-show=input] .c-input,
   #board[data-show=output] .c-output, #board[data-show=n] .c-n { display: table-cell; }

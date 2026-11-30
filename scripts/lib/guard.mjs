@@ -1,10 +1,19 @@
 // Compares a new ranking with the published one and lists anything implausible for one day.
-// A broken source can lose or scramble data without causing an error.
+// A broken source can lose, add or scramble data without causing an error.
 
 export function problems(prev, next) {
-  const out = [], drop = (a, b) => (a - b) / a;
+  const out = [], drop = (a, b) => (a - b) / a, grew = (a, b) => (b - a) / a;
   if (drop(prev.models.length, next.models.length) > 0.2) out.push(`ranked models fell from ${prev.models.length} to ${next.models.length}`);
   if (drop(prev.benchmarks.length, next.benchmarks.length) > 0.2) out.push(`benchmarks fell from ${prev.benchmarks.length} to ${next.benchmarks.length}`);
+  if (grew(prev.models.length, next.models.length) > 0.2) out.push(`ranked models jumped from ${prev.models.length} to ${next.models.length}`);
+  if (grew(prev.benchmarks.length, next.benchmarks.length) > 0.2) out.push(`benchmarks jumped from ${prev.benchmarks.length} to ${next.benchmarks.length}`);
+  const before = new Map(prev.benchmarks.map(b => [b.id, b.models]));
+  for (const b of next.benchmarks) {
+    const n = before.get(b.id);
+    if (!n) continue;
+    if (b.models < n * 0.6) out.push(`${b.name}: models fell from ${n} to ${b.models}`);
+    if (b.models > n * 2 && b.models > n + 30) out.push(`${b.name}: models jumped from ${n} to ${b.models}`);
+  }
   if (prev.method !== undefined && prev.method !== next.method) return out;
 
   const rank = new Map(next.models.map(m => [m.key, m.rank]));

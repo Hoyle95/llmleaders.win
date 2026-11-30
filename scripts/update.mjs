@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SOURCES, CATEGORIES } from './lib/sources.mjs';
-import { buildResolver } from './lib/names.mjs';
+import { merge } from './lib/merge.mjs';
 import { prepare, fit, categoryScores, rankRanges, METHOD } from './lib/rank.mjs';
 import { problems } from './lib/guard.mjs';
 import { assignSlugs } from './lib/slugs.mjs';
@@ -40,46 +40,11 @@ if (loaded.every(l => l.status === 'stale' || l.status === 'failed')) {
   console.error('No source could be fetched. The leaderboard was not changed.');
   process.exit(1);
 }
-const source = id => loaded.find(l => l.src.id === id).data;
 
 // ---------- Merge by model ----------
 
-const ORGS = { Google: 'Google DeepMind', Nvidia: 'NVIDIA', 'Meta AI': 'Meta', 'Z.ai (Zhipu AI)': 'Z.ai', 'Xiaomi Corp': 'Xiaomi', Moonshot: 'Moonshot AI', MoonshotAI: 'Moonshot AI', Reflection: 'Reflection AI' };
-const cleanOrg = o => { const first = o?.split(',')[0].trim(); return first ? ORGS[first] || first : null; };
-
-const resolve = buildResolver(source('epoch')?.models || []);
-const models = new Map();
-const entry = name => {
-  const key = resolve(name);
-  if (!models.has(key)) models.set(key, { key, name: null });
-  return models.get(key);
-};
-for (const m of source('epoch')?.models || []) {
-  const e = entry(m.name);
-  if (!e.name) Object.assign(e, { name: m.name, org: m.org, date: m.date || null, open: m.access ? /open weights/i.test(m.access) : null });
-}
-for (const m of source('openrouter')?.info || []) {
-  const e = entry(m.model);
-  if (!e.link) Object.assign(e, { input: m.input, output: m.output, context: m.context, link: m.url });
-  e.name ||= m.model;
-  e.org ||= m.org;
-}
-
-const benchmarks = [];
-for (const l of loaded) for (const b of l.data?.benchmarks || []) {
-  const scores = new Map();
-  for (const r of b.rows) {
-    const e = entry(r.model);
-    // Prefer a readable name ("Grok 4.5") over an id ("grok-4.5").
-    const pretty = r.model.replace(/\s*\([^)]*\)\s*$/, ''), isId = !/[A-Z ]/.test(pretty);
-    if (!e.name || (e.fromId && !isId)) Object.assign(e, { name: pretty, fromId: isId });
-    if (e.open == null && r.license) e.open = !/proprietary/i.test(r.license);
-    // One row per model: keep its best reasoning-effort setting.
-    if (!scores.has(e.key) || r.score > scores.get(e.key)) scores.set(e.key, r.score);
-  }
-  if (scores.size < MIN_MODELS) { console.log(`skipped  ${b.name}: only ${scores.size} models`); continue; }
-  benchmarks.push({ ...b, source: l.src.id, scores });
-}
+const { models, benchmarks, skipped, eci, aa } = merge(Object.fromEntries(loaded.map(l => [l.src.id, l.data])), MIN_MODELS);
+for (const s of skipped) console.log(`skipped  ${s}`);
 
 // ---------- Rank ----------
 
@@ -100,20 +65,19 @@ const best = sorted[0], middle = sorted[Math.floor(sorted.length / 2)];
 const scale = t => +(50 + 50 * (t - middle) / ((best - middle) || 1)).toFixed(1);
 
 const cats = Object.fromEntries(Object.keys(CATEGORIES).map(c => [c, categoryScores(prepared, par, c)]));
-const refs = new Map((source('epoch')?.reference || []).map(r => [resolve(r.model), r.score]));
 const rankIn = new Map(benchmarks.map(b => [b.id, [...b.scores.values()].sort((x, y) => y - x)]));
 
 const rows = eligible.sort((a, b) => theta.get(b) - theta.get(a)).map((k, i) => {
   const m = models.get(k);
   return {
-    key: k, rank: i + 1, range: ranges.get(k), name: m.name, org: cleanOrg(m.org), date: m.date || null, open: m.open ?? null,
+    key: k, rank: i + 1, range: ranges.get(k), name: m.name, org: m.org || null, date: m.date || null, open: m.open ?? null,
     score: scale(theta.get(k)), n: count.get(k).n,
     catN: Object.fromEntries(Object.keys(CATEGORIES).map(c => [c, benchmarks.filter(b => b.category === c && b.scores.has(k)).length])),
     cats: Object.fromEntries(Object.entries(cats).filter(([, s]) => s.has(k)).map(([c, s]) => [c, scale(s.get(k))])),
-    eci: refs.get(k) ?? null, input: m.input ?? null, output: m.output ?? null, context: m.context ?? null, link: m.link ?? null,
+    eci: eci.get(k) ?? null, aa: aa.get(k) ?? null, input: m.input ?? null, output: m.output ?? null, context: m.context ?? null, link: m.link ?? null,
     results: Object.fromEntries(benchmarks.filter(b => b.scores.has(k)).map(b => {
       const s = b.scores.get(k);
-      return [b.id, [+s.toPrecision(5), rankIn.get(b.id).indexOf(s) + 1]];
+      return [b.id, [s, rankIn.get(b.id).indexOf(s) + 1]];
     })),
   };
 });
@@ -121,7 +85,7 @@ const rows = eligible.sort((a, b) => theta.get(b) - theta.get(a)).map((k, i) => 
 const out = {
   generated: new Date().toISOString(), method: METHOD, categories: CATEGORIES,
   rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, notRanked: count.size - eligible.length },
-  sources: loaded.map(l => ({ id: l.src.id, name: l.src.name, url: l.src.url, note: l.src.note, status: l.status, asOf: l.data?.asOf || null, fetched: l.fetched })),
+  sources: loaded.map(l => ({ id: l.src.id, name: l.src.name, url: l.src.url, note: l.src.note, status: l.status, asOf: l.data?.asOf || null, newest: l.data?.newest || null, fetched: l.fetched })),
   benchmarks: benchmarks.map(b => ({ id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, models: b.scores.size, stale: b.stale })),
   models: rows,
 };

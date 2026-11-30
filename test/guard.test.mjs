@@ -14,6 +14,14 @@ test('lost models, lost benchmarks and a scrambled order are caught', () => {
   assert.ok(problems(board(100), board(100, i => 99 - i)).length);
   assert.ok(problems(board(100), board(100, i => i + 10)).length);
 });
+test('added junk is caught, overall and in one benchmark', () => {
+  assert.ok(problems(board(217), board(517)).length);
+  const one = n => ({ ...board(100), benchmarks: [{ id: 'x', name: 'X', models: n }] });
+  assert.ok(problems(one(100), one(300)).length);
+  assert.ok(problems(one(100), one(40)).length);
+  assert.deepEqual(problems(one(9), one(20)), []);
+  assert.deepEqual(problems(one(100), one(110)), []);
+});
 test('a scoring change is not judged on order', () => {
   assert.deepEqual(problems(board(100), { ...board(100, i => 99 - i), method: 2 }), []);
 });

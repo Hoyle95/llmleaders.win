@@ -7,7 +7,7 @@ import { get, parseCSV, unzip, num } from './util.mjs';
 //   linear = Elo-like ratings, indices, dollars
 
 export const CATEGORIES = {
-  general: 'General index', coding: 'Coding', agents: 'Agents & work',
+  coding: 'Coding', agents: 'Agents & work',
   reasoning: 'Reasoning', math: 'Maths', preference: 'Preference',
 };
 
@@ -76,7 +76,10 @@ async function epoch() {
   if (!groups.size) throw new Error('model_metadata.csv is missing or empty');
   const reference = (csv('epoch_capabilities_index/eci_scores.csv') || [])
     .map(r => ({ model: r.Model, score: num(r.eci) })).filter(r => r.model && r.score != null);
-  return { asOf: null, benchmarks, models: [...groups.values()], reference, warnings };
+  // There's no publication date, so the newest model listed shows whether Epoch is still adding to it.
+  const today = new Date().toISOString().slice(0, 10);
+  const newest = [...groups.values()].map(g => g.date).filter(d => d && d <= today).sort().at(-1) || null;
+  return { asOf: null, newest, benchmarks, models: [...groups.values()], reference, warnings };
 }
 
 // ---------- Arena (LMArena) ----------
@@ -160,8 +163,10 @@ async function openrouter() {
   const perM = v => { const n = num(v); return n == null || n < 0 ? null : +(n * 1e6).toFixed(4); };
   return {
     asOf: null, warnings: [],
+    newest: all.map(m => m.created).filter(Number.isFinite).map(s => new Date(s * 1000).toISOString().slice(0, 10)).sort().at(-1) || null,
+    // A combined index built partly from benchmarks scored here, so it's shown but not scored.
+    reference: aa,
     benchmarks: [
-      { id: 'aa:intelligence', name: 'Artificial Analysis Index', category: 'general', unit: '', transform: 'linear', url: 'https://artificialanalysis.ai', rows: aa },
       { id: 'designarena:models', name: 'Design Arena (mean)', category: 'preference', unit: 'Elo', transform: 'linear', url: 'https://www.designarena.ai', rows: design },
     ],
     info: all.map(m => ({

@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { merge } from '../scripts/lib/merge.mjs';
+
+const bench = (id, rows) => ({ id, name: id, category: 'coding', transform: 'linear', rows: Object.entries(rows).map(([model, score]) => ({ model, score })) });
+const run = () => merge({
+  epoch: {
+    models: [
+      { name: 'Claude Opus 5.5', org: 'Anthropic', date: '2026-09-22', access: 'API access', versions: ['claude-opus-5-5_high', 'claude-opus-5-5_max'] },
+      { name: 'o1', org: 'OpenAI', date: '2024-12-17', access: 'API access', versions: ['o1-2024-12-17'] },
+      { name: 'o1-preview', org: 'OpenAI', date: '2024-09-12', access: 'API access', versions: ['o1-preview-2024-09-12'] },
+      { name: 'DeepSeek-V4-Pro', org: 'DeepSeek', date: '2026-04-23', access: 'Open weights (unrestricted)', versions: ['deepseek-v4-pro'] },
+      { name: 'DeepSeek V4 Pro 0813', org: 'DeepSeek', date: '2026-08-13', access: 'Open weights (unrestricted)', versions: ['deepseek-v4-pro-0813'] },
+      { name: 'Qwen3.8-Max', org: 'Alibaba,Other Lab', date: '2026-08-02', access: 'API access', versions: ['qwen3.8-max'] },
+    ],
+    reference: [{ model: 'Claude Opus 5.5', score: 168 }],
+    benchmarks: [bench('e1', { 'claude-opus-5-5_high': 0.7, 'claude-opus-5-5_max': 0.8, 'o1-2024-12-17_high': 0.3, 'o1-preview-2024-09-12': 0.2, 'deepseek-v4-pro_max': 0.5, 'deepseek-v4-pro-0813_max': 0.6, 'qwen3.8-max': 0.55 })],
+  },
+  arena: { benchmarks: [bench('a1', { 'Claude Opus 5.5 (Max)': 1500, 'Claude Opus 5.5 (High)': 1510, 'DeepSeek-V4-Pro (High, 20260813)': 1400, 'DeepSeek-V4-Pro Preview (High)': 1300, 'Qwen3.8-Max': 1450, 'New Lab Model 1': 1200 })] },
+  livebench: { benchmarks: [bench('l1', { 'claude-opus-5.5': 0.9, 'qwen3.8-max': 0.8, 'new-lab-model-1': 0.1 })] },
+  openrouter: {
+    info: [{ model: 'Claude Opus 5.5', org: 'Anthropic', url: 'https://openrouter.ai/x', context: 1000000, input: 4, output: 20 }, { model: 'New Lab Model 1', org: 'New Lab', url: 'https://openrouter.ai/y', context: 1000, input: 1, output: 2 }],
+    reference: [{ model: 'Claude Opus 5.5', score: 59.1 }],
+    benchmarks: [],
+  },
+}, 1);
+
+test('all spellings of a model land on one row, with its best result', () => {
+  const { models, benchmarks } = run(), [e1, a1, l1] = benchmarks;
+  const key = [...models.values()].find(m => m.name === 'Claude Opus 5.5').key;
+  assert.equal(e1.scores.get(key), 0.8);
+  assert.equal(a1.scores.get(key), 1510);
+  assert.equal(l1.scores.get(key), 0.9);
+  assert.equal(models.get(key).input, 4);
+  assert.equal(models.get(key).open, false);
+});
+
+test('separate releases stay separate', () => {
+  const { models, benchmarks } = run(), [e1, a1] = benchmarks;
+  const key = n => [...models.values()].find(m => m.name === n).key;
+  assert.equal(new Set(['o1', 'o1-preview', 'DeepSeek-V4-Pro', 'DeepSeek V4 Pro 0813'].map(key)).size, 4);
+  assert.equal(e1.scores.get(key('o1')), 0.3);
+  assert.equal(e1.scores.get(key('o1-preview')), 0.2);
+  assert.equal(a1.scores.get(key('DeepSeek V4 Pro 0813')), 1400);
+  assert.equal(a1.scores.get(key('DeepSeek-V4-Pro')), 1300);
+});
+
+test('no duplicate rows, and nothing without a name', () => {
+  const { models } = run(), names = [...models.values()].map(m => m.name);
+  assert.equal(new Set(names).size, names.length);
+  assert.equal(names.length, 7);
+  assert.ok(names.every(Boolean));
+});
+
+test('a model Epoch does not know still joins up across sources', () => {
+  const { models, benchmarks } = run(), m = [...models.values()].find(x => x.name === 'New Lab Model 1');
+  assert.equal(benchmarks[1].scores.get(m.key), 1200);
+  assert.equal(benchmarks[2].scores.get(m.key), 0.1);
+  assert.equal(m.org, 'New Lab');
+});
+
+test('other combined indices are kept apart from the benchmarks', () => {
+  const { models, benchmarks, eci, aa } = run(), key = [...models.values()].find(m => m.name === 'Claude Opus 5.5').key;
+  assert.equal(eci.get(key), 168);
+  assert.equal(aa.get(key), 59.1);
+  assert.deepEqual(benchmarks.map(b => b.id), ['e1', 'a1', 'l1']);
+});
+
+test('floating-point noise does not split a tie', () => {
+  const { benchmarks: [b] } = merge({ x: { benchmarks: [bench('b', { 'Model A': 0.1 + 0.2, 'Model B': 0.3 })] } }, 1);
+  assert.equal(new Set(b.scores.values()).size, 1);
+});

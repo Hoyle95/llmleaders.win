@@ -20,6 +20,7 @@ jobs:
         id: update
         run: npm test && npm run update && npm run build && npm run check
       - name: Commit new data
+        id: push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -28,7 +29,8 @@ jobs:
       - name: Check the live site
         if: always()
         env:
-          UPDATE_OK: ${{ job.status == 'success' }}
+          UPDATE: ${{ steps.update.outcome }}
+          PUSH: ${{ steps.push.outcome }}
         run: node scripts/publish-check.mjs
       # One open issue at a time: opened when something breaks, closed when it's fixed.
       - name: Report problems
