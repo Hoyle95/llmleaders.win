@@ -23,14 +23,28 @@ push. The live site is llmleaders.win (and www); the domain is attached in Cloud
 - British English on the page, in plain words.
 - Keyless, free sources only. Nothing that needs an account.
 - Source data is untrusted: the page sets it as text, never HTML, and only links `https://` URLs.
-- The security policy blocks inline scripts and styles. It is in both `public/_headers` and `scripts/serve.mjs`;
-  change them together.
-- Don't hand-edit `public/data/leaderboard.json` or `data/cache/`; `npm run update` rewrites them.
+- The security policy blocks inline scripts and styles. It is in `public/_headers`
+  (the local server reads it too). Bar widths are SVG attributes for this reason.
+- Don't hand-edit anything in `data/`; `npm run update` writes it.
 
 ## How it fits together
 
+Daily: `update.mjs` saves to `data/`. On every deploy: `build.mjs` turns `data/` into static HTML in `dist/` (not
+committed). Pages are complete HTML, so search engines need no JavaScript; scripts only add sorting, sliders and compare.
+
+- **Page addresses are permanent** (`data/slugs.json`, `data/pairs.json`). Never rename one: links and search
+  rankings would break.
+- Every page needs its own title, description, one h1, canonical link and an internal link to it. `npm run check`
+  enforces this and runs before the daily publish.
+- `lastmod` in the sitemap is when a model's results really changed, not the build date. Keep it honest.
+- No page per benchmark: that would republish the sources' own leaderboards. Downloads hold only our merged scores.
+- Ranks are only compared between snapshots with the same `METHOD`.
+- "Best value" means nothing cheaper (or equal) scores higher, at three input tokens per output token.
+
+### Data flow
+
 `update.mjs` loads every source in parallel -> `names.mjs` gives each model one key -> `rank.mjs` scores ->
-`public/data/leaderboard.json` -> `public/js/app.js` draws the table. The site itself makes no outside requests.
+`guard.mjs` checks it is plausible -> `data/leaderboard.json`. The site itself makes no outside requests.
 
 ### Scoring (`rank.mjs`)
 
@@ -75,6 +89,6 @@ Analysis's own API (needs a key), Aider (last run October 2025) and the SWE-benc
 
 ## Open points
 
-- Redistribution terms for Arena, LiveBench, OpenRouter, Artificial Analysis and Design Arena haven't been checked.
-  Artificial Analysis says to contact them.
-- Ideas not started: rank history over time, value for money (score against price), comparing models side by side.
+- Terms: Epoch and Arena are CC BY 4.0. Nothing clear on reuse was found for LiveBench, OpenRouter or Design Arena.
+  Artificial Analysis needs credit and says to contact them about redistribution.
+- Visitor statistics are not set up.

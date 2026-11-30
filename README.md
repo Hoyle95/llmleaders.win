@@ -1,6 +1,6 @@
-# llmrankings
+# LLM Leaders
 
-Merges LLM benchmark scores from several public sources into one ranking, shown on a static website:
+Merges LLM benchmark scores from several public sources into one ranking, shown on a static website with a page per model:
 **[llmleaders.win](https://llmleaders.win)**, updated daily.
 
 Plain Node and plain JavaScript. No npm packages, API keys, cookies or tracking.
@@ -25,7 +25,7 @@ If the scores are missing or over 12 hours old, starting refreshes them first (u
 npm run update
 ```
 
-Then reload the page. The server can stay running.
+Then restart the server (`npm start`), which rebuilds the site.
 
 Each source is listed with a status:
 
@@ -36,15 +36,20 @@ Each source is listed with a status:
 | `stale` | Couldn't be fetched, so the last good copy in `data/cache/` is used |
 | `failed` | Couldn't be fetched and there is no saved copy |
 
-If no source can be fetched, the leaderboard is left unchanged and the command exits with an error.
+If no source can be fetched, or the new ranking looks wrong (many models or benchmarks missing, or the order changed
+too much for one day), nothing is changed and the command exits with an error. If the change is right, run
+`npm run update -- --force`.
 
 ## All commands
 
 | Command | What it does |
 |---|---|
-| `npm start` | Refresh if over 12 hours old, then serve the site locally |
+| `npm start` | Refresh if over 12 hours old, build, then serve the site locally |
 | `npm run update` | Refresh the scores now |
-| `npm test` | Run the tests (name matching, scoring, CSV reading) |
+| `npm run update -- --force` | Refresh even if the result looks wrong |
+| `npm run build` | Build the site into `dist/` |
+| `npm run check` | Check the built site for broken links, titles, structured data and so on |
+| `npm test` | Run the tests |
 | `$env:PORT=8090; npm start` | Use another port (PowerShell; lasts until the window is closed) |
 | `PORT=8090 npm start` | Use another port (Git Bash) |
 | `npx wrangler deploy --dry-run` | Check the Cloudflare setup without publishing |
@@ -62,13 +67,17 @@ If PowerShell refuses to run `npm`, run the scripts directly: `node scripts/serv
 | Add a source | Write a loader in `scripts/lib/sources.mjs` and list it in `SOURCES` |
 | Join one model listed under two names | Add a line to `ALIASES` in `scripts/lib/names.mjs` |
 | Change how many results a model needs | `MIN_BENCHMARKS` and `MIN_CATEGORIES` in `scripts/update.mjs` |
-| Change the page | `public/` |
+| Change page text or add a page | `scripts/build.mjs` |
+| Change the shared header, footer or meta tags | `scripts/lib/html.mjs` |
+| Change styles or browser scripts | `public/` |
 
-After changing anything in `scripts/`, run `npm test` and `npm run update`.
+After a change, run `npm test`, `npm run build` and `npm run check`. If the scoring itself changes, raise `METHOD` in
+`scripts/lib/rank.mjs`, so old and new ranks are never compared, and update with `--force`.
 
 ## Troubleshooting
 
-- **"The scores could not be loaded"**: run `npm run update`, then reload.
+- **The daily job failed or a source is stale**: an issue labelled `data-problem` is opened, and closed when fixed.
+- **"The new ranking looks wrong"**: check the listed reasons, then `--force` if it is right.
 - **`EADDRINUSE`**: the port is taken. Stop the other server or use another port.
 - **LiveBench is `stale`**: its site has probably changed. It's the only source that is scraped.
 - **An Epoch benchmark has a "column missing" warning**: Epoch renamed a column. Fix it in `EPOCH`.
@@ -86,27 +95,35 @@ After changing anything in `scripts/`, run `npm test` and `npm run update`.
 ## Files
 
 ```
-scripts/update.mjs        fetch, merge, rank, write public/data/leaderboard.json
-scripts/serve.mjs         local server
-scripts/lib/sources.mjs   what is fetched and from where
-scripts/lib/names.mjs     matches model names between sources
-scripts/lib/rank.mjs      the scoring
-scripts/lib/util.mjs      fetching with retries, CSV and zip reading
-public/                   the website
-data/cache/               last good copy of each source
-test/                     tests
+scripts/update.mjs          fetch, merge, rank, check, save to data/
+scripts/build.mjs           every page, the sitemap and the data files -> dist/
+scripts/check.mjs           checks the built site
+scripts/publish-check.mjs   after the daily push: is it live, tell search engines, report problems
+scripts/serve.mjs           local server
+scripts/lib/sources.mjs     what is fetched and from where
+scripts/lib/names.mjs       matches model names between sources
+scripts/lib/rank.mjs        the scoring
+scripts/lib/guard.mjs       decides if a new ranking is plausible
+scripts/lib/slugs.mjs       permanent page addresses
+scripts/lib/view.mjs        category ranks, best value, movement, charts
+scripts/lib/html.mjs        page layout and helpers
+public/                     styles, browser scripts, images
+data/leaderboard.json       the current ranking
+data/history/               one small snapshot a day
+data/slugs.json             the address of every model page (don't edit)
+data/pairs.json             comparison pages that exist
+data/cache/                 last good copy of each source
 ```
 
 ## Hosting
 
-1. `.github/workflows/update.yml` runs every day at 05:23 UTC. It runs the tests, refreshes the scores and commits
-   them to `main`.
-2. Cloudflare Workers Builds deploys every push to `main` (`npx wrangler deploy`, no build command).
+1. `.github/workflows/update.yml` runs every day at 05:23 UTC. It tests, refreshes, builds and checks, then commits
+   `data/` to `main`. If anything fails, nothing is published and an issue is opened.
+2. Cloudflare Workers Builds deploys every push to `main`: `npm run build`, then `npx wrangler deploy`.
+3. The job waits for the new version to go live, then tells search engines through IndexNow.
 
-`wrangler.jsonc` serves `public/` as static assets. The domain (llmleaders.win and www)
-is attached to the Worker in Cloudflare.
-
-Because of the daily commit, run `git pull` before working on the project.
+`wrangler.jsonc` serves `dist/` as static assets. The domain (llmleaders.win, with www redirecting to it) is attached
+to the Worker in Cloudflare. Because of the daily commit, run `git pull` before working on the project.
 
 ## Data
 

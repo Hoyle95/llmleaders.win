@@ -7,6 +7,9 @@
 // by alternating least squares. Missing results are simply left out, and models
 // with few results are pulled towards the average (LAMBDA).
 
+// Raise this when the scoring changes, so old and new ranks are never compared.
+export const METHOD = 1;
+
 const LAMBDA = 0.5, ROUNDS = 60;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 

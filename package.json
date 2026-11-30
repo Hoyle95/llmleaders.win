@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "update": "node scripts/update.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
     "test": "node --test"
   }
 }

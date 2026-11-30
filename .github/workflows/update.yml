@@ -5,21 +5,48 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 concurrency: update-data
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm test
-      - run: npm run update
+      - name: Update, build and check
+        id: update
+        run: npm test && npm run update && npm run build && npm run check
       - name: Commit new data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data data/cache
+          git add data
           git diff --cached --quiet || (git commit -m "Update leaderboard data" && git push)
+      - name: Check the live site
+        if: always()
+        env:
+          UPDATE_OK: ${{ job.status == 'success' }}
+        run: node scripts/publish-check.mjs
+      # One open issue at a time: opened when something breaks, closed when it's fixed.
+      - name: Report problems
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create data-problem --color D93F0B --force > /dev/null
+          open=$(gh issue list --label data-problem --state open --json number --jq '.[0].number // empty')
+          if [ -s problems.md ]; then
+            printf '\n[Log](%s)\n' "$RUN" >> problems.md
+            if [ -z "$open" ]; then
+              gh issue create --title "Leaderboard data problem" --label data-problem --body-file problems.md
+            else
+              gh issue edit "$open" --body-file problems.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Fixed: everything is up to date again."
+          fi
