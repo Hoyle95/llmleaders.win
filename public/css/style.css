@@ -9,6 +9,8 @@
   --track: light-dark(#e8eef6, #24303f);
   --off: light-dark(#b9b8b0, #55544f);
   --link: light-dark(#1c5cab, #86b6ef);
+  --up: light-dark(#00713f, #4cc38a);
+  --down: light-dark(#c2261c, #ff7b72);
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
@@ -64,6 +66,8 @@ footer p { max-width: none; }
 .news h2 { margin-top: 22px; }
 .news ul { margin: 0; padding: 0; list-style: none; }
 .move { font-size: .75rem; font-weight: 600; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.move.up { color: var(--up); }
+.move.down { color: var(--down); }
 .news .move { margin: 0 6px 0 0; }
 
 /* Filters */

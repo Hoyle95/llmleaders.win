@@ -50,7 +50,7 @@ const modelLink = m => `<a href="/models/${m.slug}">${esc(m.name)}</a>`;
 const orgSlug = o => slugify(o);
 const orgPages = new Set([...v.companies].filter(([, ms]) => ms.length >= 3).map(([o]) => o));
 const orgLink = o => (orgPages.has(o) ? `<a href="/companies/${orgSlug(o)}">${esc(o)}</a>` : esc(o));
-const move = m => (m.added ? '<span class="move">new</span>' : m.move ? `<span class="move" title="${m.move > 0 ? 'Up' : 'Down'} ${Math.abs(m.move)} since ${day(v.base.date)}">${m.move > 0 ? '▲' : '▼'}${Math.abs(m.move)}</span>` : '');
+const move = m => (m.added ? '<span class="move">new</span>' : m.move ? `<span class="move ${m.move > 0 ? 'up' : 'down'}" title="${m.move > 0 ? 'Up' : 'Down'} ${Math.abs(m.move)} since ${day(v.base.date)}">${m.move > 0 ? '▲' : '▼'}${Math.abs(m.move)}</span>` : '');
 const monthOf = s => (s ? new Date(s).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 const sub = m => [m.org, monthOf(m.date)].filter(Boolean).map(esc).join(' · ');
 const nameCell = m => `<th scope="row" class="left name">${modelLink(m)}${m.open ? '<span class="tag">open</span>' : ''}<small>${sub(m)}</small></th>`;
