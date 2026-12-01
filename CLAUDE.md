@@ -17,7 +17,7 @@ push. The live site is llmleaders.win (and www); the domain is attached in Cloud
 - **This repo is public: no personal information in it.** No real names, email addresses, local paths or other sites
   (llmleaders.win is fine).
   Commit with a GitHub no-reply address.
-- Commits and pushes are fine without asking. A push to `main` goes live. `git pull` first (the Action commits daily).
+- Don't commit or push until asked. A push to `main` goes live. `git pull` first (the Action commits daily).
 - No npm packages. Plain JavaScript (ES modules in `scripts/`, one plain script in `public/js/`).
 - No cookies, and nothing in localStorage except the theme choice, so no consent banner is needed. Keep it that way. The theme button
   (`public/js/theme.js`) saves only "light" or "dark", only when pressed; the privacy policy describes exactly that. The note beside it must be visible before
