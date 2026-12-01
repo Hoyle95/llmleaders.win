@@ -118,7 +118,8 @@ data/cache/                 last good copy of each source
 
 ## Hosting
 
-1. `.github/workflows/update.yml` runs every day at 05:23 UTC. It tests, refreshes, builds and checks, then commits
+1. `.github/workflows/update.yml` runs every day at 05:23 UTC, with backups at 08:41 and 13:17 that stop
+   at once if that day's update is already live (GitHub sometimes skips a scheduled run). It tests, refreshes, builds and checks, then commits
    `data/` to `main`. If anything fails, nothing is published and an issue is opened.
 2. Cloudflare Workers Builds deploys every push to `main`: `npm run build`, then `npx wrangler deploy`.
 3. The job waits for the new version to go live, then tells search engines through IndexNow.

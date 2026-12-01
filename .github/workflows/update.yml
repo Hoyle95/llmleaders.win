@@ -1,7 +1,11 @@
 name: Update leaderboard data
 on:
+  # GitHub sometimes starts scheduled jobs late or not at all, so there are two backups.
+  # They stop at once if today's update is already live.
   schedule:
     - cron: "23 5 * * *"
+    - cron: "41 8 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,28 +17,42 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - name: Is today's update already live?
+        id: due
+        if: github.event_name == 'schedule'
+        run: |
+          saved=$(node -p "require('./data/leaderboard.json').generated")
+          live=$(curl -fsS --max-time 20 https://llmleaders.win/version.txt || true)
+          echo "saved $saved, live $live"
+          if [ "${saved%%T*}" = "$(date -u +%F)" ] && [ "$saved" = "$live" ]; then
+            echo "Nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
+        if: steps.due.outputs.skip != 'true'
         with:
           node-version: 24
       - name: Update, build and check
         id: update
+        if: steps.due.outputs.skip != 'true'
         run: npm test && npm run update && npm run build && npm run check
       - name: Commit new data
         id: push
+        if: steps.due.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || (git commit -m "Update leaderboard data" && git push)
       - name: Check the live site
-        if: always()
+        if: always() && steps.due.outputs.skip != 'true'
         env:
           UPDATE: ${{ steps.update.outcome }}
           PUSH: ${{ steps.push.outcome }}
         run: node scripts/publish-check.mjs
       # One open issue at a time: opened when something breaks, closed when it's fixed.
       - name: Report problems
-        if: always()
+        if: always() && steps.due.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

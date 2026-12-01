@@ -8,7 +8,7 @@ features, sources, scoring or setup change.
 
 ## Hosting
 
-Public GitHub repo. A daily GitHub Action commits new scores to `main`, and Cloudflare Workers Builds deploys every
+Public GitHub repo. A daily GitHub Action (with two backup times, as GitHub can skip one) commits new scores to `main`, and Cloudflare Workers Builds deploys every
 push. The live site is llmleaders.win (and www); the domain is attached in Cloudflare, not in
 `wrangler.jsonc`, so deploys don't need access to its zone.
 
