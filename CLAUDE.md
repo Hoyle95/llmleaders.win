@@ -1,4 +1,4 @@
-# llmrankings
+# llmleaders.win
 
 The idea: gather all the LLM benchmark scores and rankings, merge them into one list, and show it on a basic website
 that uses free APIs or scraping to stay up to date.

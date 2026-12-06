@@ -21,7 +21,7 @@ export default {
         accept: 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
         'content-type': 'application/json',
-        'user-agent': 'llmrankings-daily',
+        'user-agent': 'llmleaders-daily',
       },
       body: JSON.stringify({ ref: 'main' }),
     });

@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // The Worker keeps its first name: the domain, secrets, cron and build link are attached to it.
   "name": "llmrankings",
   "compatibility_date": "2026-10-01",
   // llmleaders.win is attached to the Worker in Cloudflare, not here.

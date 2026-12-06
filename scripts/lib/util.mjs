@@ -1,6 +1,6 @@
 import { inflateRawSync } from 'node:zlib';
 
-const UA = 'Mozilla/5.0 (compatible; llmrankings/0.1)';
+const UA = 'Mozilla/5.0 (compatible; llmleaders/0.1)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Fetch with a timeout and retries. 4xx (except 429) fails straight away.

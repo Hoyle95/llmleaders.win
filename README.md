@@ -11,7 +11,7 @@ You need [Node.js](https://nodejs.org) 22 or newer. There is nothing to install.
 
 ```
 git clone <this repo>
-cd llmrankings
+cd llmleaders.win
 npm start
 ```
 
