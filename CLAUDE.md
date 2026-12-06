@@ -70,7 +70,8 @@ each model one key -> `rank.mjs` scores ->
   which let coding count twice as much as maths). The overall total is kept, so the pull to the average is unchanged.
 - Models with few results are pulled towards the average. To be ranked: 4+ benchmarks in 2+ categories, where tests
   one source runs together (a `family`: LiveBench, Arena, MathArena) count at most twice. So no model is ranked on one
-  source alone; LiveBench's 7 suites used to be enough by themselves.
+  test suite alone; LiveBench's 7 suites used to be enough by themselves. Epoch's benchmarks have no family (they are
+  separate tests), so 17 models are ranked on Epoch alone (December 2026).
 - Rank range: 150 refits on resampled benchmarks, middle 90%, fixed seed.
 - Displayed so the best model is 100 and the middle ranked model is 50.
 - **Combined indices are never scored** (Epoch's ECI, the Artificial Analysis Index): they're built from benchmarks
@@ -88,6 +89,10 @@ each model one key -> `rank.mjs` scores ->
 - Exact must come first: loose-only matching merged o1 with o1-preview, dated GPT-4o snapshots together, and
   DeepSeek V4 Pro 0813 with the earlier V4 Pro.
 - `max` is not stripped as an ending because of models like Qwen3.8-Max.
+- Epoch's version table has mistakes (it lists Qwen2.5-VL-72B as a version of Qwen2.5-72B). `SEPARATE` keeps such
+  models on their own row; it is checked before the version table and loose matching.
+- Pro mode (GPT-5.6 Sol Pro and so on) is its own model, as OpenRouter and most of Epoch treat it. Epoch writes some
+  Pro runs as a setting of the normal model (`gpt-5.6-sol_promax`); `PRO` in `names.mjs` splits them off.
 - After changing this, extend `test/merge.test.mjs` and check for wrong merges and duplicates in the output as well as running the tests.
 
 ## Source notes
@@ -97,7 +102,7 @@ each model one key -> `rank.mjs` scores ->
   WebDev Arena are left out on purpose. ECI is shown but not scored, as it is built from the same data.
 - **Arena**: uses the Hugging Face `/rows` API because `/filter` often answers "index is loading". "Overall" rows
   come first. Uses the style-controlled boards where they exist. Search is left out (it tests search setups).
-- **LiveBench**: v2 data is at `livebench.ai/data/<release>/table.csv`; the release list is only in the site's
+- **LiveBench**: a missing or empty suite is warned about by name, so the cached copy is kept. v2 data is at `livebench.ai/data/<release>/table.csv`; the release list is only in the site's
   script bundle. The CSVs in its GitHub repo stop at June 2026.
 - **MathArena** (ETH Zurich and INSAIT, code MIT): new competitions and recent arXiv papers. Two summary tables, read
   from `/competition_tables/<id>` (HTML inside JSON). Only measured cells (`data-predicted="no"`) are used, never

@@ -66,6 +66,7 @@ If PowerShell refuses to run `npm`, run the scripts directly: `node scripts/serv
 | Add an Arena board | Add a line to `ARENA` in `scripts/lib/sources.mjs` |
 | Add a source | Write a loader in `scripts/lib/sources.mjs` and list it in `SOURCES` |
 | Join one model listed under two names | Add a line to `ALIASES` in `scripts/lib/names.mjs` |
+| Keep apart two models that were merged | Add its exact key to `SEPARATE` in `scripts/lib/names.mjs` |
 | Change how many results a model needs | `MIN_BENCHMARKS`, `MIN_CATEGORIES` and `MAX_PER_FAMILY` in `scripts/update.mjs` |
 | Change page text or add a page | `scripts/build.mjs` |
 | Change the shared header, footer or meta tags | `scripts/lib/html.mjs` |
@@ -82,6 +83,8 @@ After a change, run `npm test`, `npm run build` and `npm run check`. If the scor
 - **`EADDRINUSE`**: the port is taken. Stop the other server or use another port.
 - **LiveBench is `stale`**: its site has probably changed. It's the only source that is scraped.
 - **An Epoch benchmark has a "column missing" warning**: Epoch renamed a column. Fix it in `EPOCH`.
+- **A LiveBench suite has a "column missing" or "no scores" warning**: the last good copy is kept and marked stale. If
+  LiveBench renamed or dropped the suite, update `LIVEBENCH`.
 - **A model appears twice, or two models are merged**: see `scripts/lib/names.mjs`.
 
 ## Sources

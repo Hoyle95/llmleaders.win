@@ -127,7 +127,7 @@ await page({
 <label>Released <select id="age"><option value="">Any time</option><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select></label>
 <label class="narrow">Show <select id="show">${COLS.map(([id, t]) => `<option value="${id}"${id === 'score' ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
 <details id="weights"><summary>Make your own ranking</summary>
-<p>Choose what matters to you. The list re-ranks as you move the sliders. Where a model has no score in a category, its overall score is used.</p>
+<p>Choose what matters to you. The list re-ranks as you move the sliders. Where a model has no score in a category, its overall score is used, but a model needs results in at least one chosen category to be listed.</p>
 <div class="sliders">${weightIds.map(id => `<label>${CATS[id].title} <output>1</output><input type="range" data-w="${id}" min="0" max="5" step="1" value="1"></label>`).join('')}<label>Low price <output>0</output><input type="range" data-w="price" min="0" max="5" step="1" value="0"></label></div>
 <button type="button" id="reset">Back to the standard ranking</button></details>
 </form>
@@ -293,7 +293,7 @@ await page({
 <ul>
 <li>Each model has one row, using its best result on each benchmark across reasoning-effort settings.</li>
 <li>The range beside a rank is where the model lands in 90% of 150 re-runs with benchmarks picked at random. When ranges overlap, treat the models as roughly tied.</li>
-<li>To be ranked, a model needs at least ${data.rules.minBenchmarks} benchmarks in ${data.rules.minCategories} categories.${data.rules.maxPerFamily ? ` Tests that one source runs together, such as LiveBench's or Arena's, count at most ${data.rules.maxPerFamily === 2 ? 'twice' : `${data.rules.maxPerFamily} times`}, so no model is ranked on one source alone.` : ''} ${data.rules.notRanked} models had too few results.</li>
+<li>To be ranked, a model needs at least ${data.rules.minBenchmarks} benchmarks in ${data.rules.minCategories} categories.${data.rules.maxPerFamily ? ` Tests that one source runs together, such as LiveBench's or Arena's, count at most ${data.rules.maxPerFamily === 2 ? 'twice' : `${data.rules.maxPerFamily} times`}, so no model is ranked on one test suite alone. Epoch AI gathers many separate benchmarks, so its results can be enough by themselves.` : ''} ${data.rules.notRanked} models had too few results.</li>
 <li>Category scores are on the same scale, but use fewer results, so they're noisier.</li>
 <li>Two other combined indices, from Epoch (ECI) and Artificial Analysis (AA), are shown for comparison. They aren't part of the score, because they're built partly from benchmarks already counted here.</li>
 <li>Prices are OpenRouter's starting price in US dollars per million tokens. Long prompts can cost more.</li>

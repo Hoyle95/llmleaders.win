@@ -77,3 +77,19 @@ test('company names are made consistent', async () => {
   assert.equal(cleanOrg('SpaceXSI'), 'xAI');
   assert.equal(cleanOrg('Alibaba,Other Lab'), 'Alibaba');
 });
+
+test('a vision model Epoch groups with the text model keeps its own price and link', () => {
+  const { models } = merge({
+    epoch: { models: [{ name: 'Qwen2.5-72B', org: 'Alibaba', versions: ['qwen2.5-72b-instruct', 'Qwen2.5-VL-72B-Instruct'] }], benchmarks: [] },
+    openrouter: {
+      // The vision model comes first, as in OpenRouter's list.
+      info: [{ model: 'Qwen2.5 VL 72B Instruct', url: 'https://openrouter.ai/vl', context: 128000, input: 0.8, output: 0.8 },
+        { model: 'Qwen2.5 72B Instruct', url: 'https://openrouter.ai/text', context: 32768, input: 0.36, output: 0.4 }],
+      benchmarks: [],
+    },
+  }, 1);
+  const text = [...models.values()].find(m => m.name === 'Qwen2.5-72B');
+  assert.equal(text.link, 'https://openrouter.ai/text');
+  assert.equal(text.input, 0.36);
+  assert.equal(text.context, 32768);
+});

@@ -32,6 +32,31 @@ test('resolver prefers exact matches', () => {
   assert.equal(r('DeepSeek-V4-Pro Preview (High)'), r('DeepSeek-V4-Pro'));
 });
 
+test('separate models stay apart even when Epoch groups them', () => {
+  const r = buildResolver([
+    { name: 'Qwen2.5-72B', versions: ['Qwen2.5-72B', 'qwen2.5-72b-instruct', 'Qwen2.5-VL-72B-Instruct'] },
+    { name: 'Tencent Hy4 preview', versions: ['hy4-preview_unknown'] },
+    { name: 'GPT-5', versions: ['gpt-5'] },
+  ]);
+  assert.equal(r('Qwen2.5 72B Instruct'), r('Qwen2.5-72B'));
+  assert.notEqual(r('Qwen2.5 VL 72B Instruct'), r('Qwen2.5-72B'));
+  assert.equal(r('Qwen2.5 VL 72B Instruct'), r('Qwen2.5-VL-72B-Instruct'));
+  assert.equal(r('Hy4 preview'), r('Tencent Hy4 preview'));
+  assert.notEqual(r('Hy4'), r('Tencent Hy4 preview'));
+  assert.equal(r('tencent/hy4'), r('Hy4'));
+  assert.equal(r('GPT-5 (High)'), r('GPT-5'));
+  assert.notEqual(r('GPT-5 Chat'), r('GPT-5'));
+});
+
+test('Pro mode is its own model, even when Epoch files it under the normal one', () => {
+  const r = buildResolver([{ name: 'GPT-5.6 Sol', versions: ['gpt-5.6-sol_xhigh', 'gpt-5.6-sol_promax', 'gpt-5.6-sol_prounknown'] }]);
+  assert.equal(r('gpt-5.6-sol_xhigh'), r('GPT-5.6 Sol'));
+  assert.notEqual(r('gpt-5.6-sol_promax'), r('GPT-5.6 Sol'));
+  assert.equal(r('gpt-5.6-sol_promax'), r('GPT-5.6 Sol Pro'));
+  assert.equal(r('gpt-5.6-sol_prounknown'), r('GPT-5.6 Sol Pro'));
+  assert.equal(r('openai/gpt-5.6-sol-pro'), r('GPT-5.6 Sol Pro'));
+});
+
 test('names other sources use for Epoch models', () => {
   const r = buildResolver([{ name: 'Amazon Ergo', versions: ['Ergo'] }, { name: 'Grok 4.20', versions: ['grok-4-20', 'grok-4.20-0309-reasoning'] }]);
   assert.equal(r('ergo-1.0'), r('Amazon Ergo'));

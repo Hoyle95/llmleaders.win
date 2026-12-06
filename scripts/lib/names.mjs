@@ -9,6 +9,10 @@
 const EFFORT = 'extra|xhigh|high|medium|low|minimal|max|none|unknown|auto|adaptive|non-reasoning|non-thinking|thinking|reasoning|effort|no|with|fallback|search|grounding|\\d+k';
 const EFFORT_ONLY = new RegExp(`^(?:(?:${EFFORT})\\s*)+$`);
 const UNDERSCORE = new RegExp(`_(?:${EFFORT})(?:[_-].*)?$`);
+// Epoch sometimes writes Pro mode as a setting ("gpt-5.6-sol_promax") and files it under the normal model. Pro is
+// a separate product that uses far more tokens (OpenRouter sells it apart, and Epoch lists most Pro models
+// separately), so "gpt-5.6-sol_promax" becomes "gpt-5.6-sol-pro_max".
+const PRO = new RegExp(`_pro(?=(?:${EFFORT})?$)`);
 const DATE = /[-@ ]20\d\d-?[01]\d-?[0-3]\d(?=\D|$)/g;
 // "max" is missing here on purpose: "Qwen3.8-Max" is a model, not an effort.
 const TAIL = new Set(['xhigh', 'high', 'medium', 'low', 'minimal', 'unknown', 'thinking', 'auto', 'effort',
@@ -28,6 +32,14 @@ const ALIASES = {
   'grok4-20beta0309': 'grok4-20',
 };
 
+// Separate models that Epoch's version table or loose matching would join to another (exact keys).
+// Each stays its own row, so it can't lend its scores, price or link to the other.
+const SEPARATE = new Set([
+  'qwen2-5vl72binstruct', // Qwen2.5-VL-72B, a vision model; Epoch lists it as a version of the text model Qwen2.5-72B
+  'hy4', // Tencent's Hy4 release; Epoch only has Hy4 preview, and Arena and OpenRouter list both
+  'gpt5chat', // GPT-5 Chat, the non-reasoning model in ChatGPT; Arena lists it apart from GPT-5
+]);
+
 const join = s => s.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const compact = s => s.replace(/(?<=[a-z])-|-(?=[a-z])/g, '');
 
@@ -35,7 +47,7 @@ function clean(name) {
   return String(name).trim().toLowerCase()
     .replace(/^[a-z0-9._-]+\//, '').replace(/:[a-z]+$/, '')
     .replace(/\(([^)]*)\)/g, (_, inner) => ' ' + inner.split(',').map(p => p.trim()).filter(p => !EFFORT_ONLY.test(p)).join(' ') + ' ')
-    .replace(UNDERSCORE, '').trim();
+    .replace(PRO, '-pro_').replace(UNDERSCORE, '').trim();
 }
 
 export const exactKey = name => compact(join(clean(name)));
@@ -56,7 +68,8 @@ export function looseKey(name) {
 export function buildResolver(models) {
   const exact = new Map(), loose = new Map();
   const add = (map, k, id) => { if (k && !map.has(k)) map.set(k, id); };
-  const groups = models.map(m => ({ ...m, id: exactKey(m.name) }));
+  // Pro versions are left out of their group, so they resolve to a Pro model of their own.
+  const groups = models.map(m => ({ ...m, id: exactKey(m.name), versions: (m.versions || []).filter(v => !PRO.test(String(v).toLowerCase())) }));
   for (const m of groups) add(exact, m.id, m.id);
   for (const m of groups) for (const v of m.versions || []) add(exact, exactKey(v), m.id);
   // For loose matches, the group with the plainest name wins.
@@ -65,6 +78,7 @@ export function buildResolver(models) {
   for (const m of groups) for (const v of m.versions || []) add(loose, looseKey(v), m.id);
   return name => {
     const k = exactKey(name);
+    if (SEPARATE.has(k)) return k;
     // Some sources write 20260813 where Epoch writes 0813.
     return exact.get(k) || exact.get(k.replace(/20\d\d([01]\d[0-3]\d)$/, '$1')) || loose.get(looseKey(name)) || looseKey(name);
   };

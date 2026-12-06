@@ -50,18 +50,26 @@
 
   const sliders = all('#weights input'), weight = Object.fromEntries(sliders.map(s => [s.dataset.w, s]));
   const logs = models.filter(m => m.blended != null).map(m => Math.log(m.blended)), lo = Math.min(...logs), hi = Math.max(...logs);
-  const isCustom = () => sliders.some(s => s.value !== s.defaultValue);
+  // Equal category weights without price (1, 1, 1, 1, 1 or 2, 2, 2, 2, 2) are the standard ranking.
+  const isCustom = () => weight.price.value !== '0' || new Set(sliders.filter(s => s.dataset.w !== 'price').map(s => s.value)).size > 1;
+  // Returns the score, or why the model is left out: 'price' (none listed) or 'results' (none in a chosen category).
   const custom = m => {
-    let sum = 0, w = 0;
+    let sum = 0, w = 0, measured = false, cats = false;
     for (const s of sliders) {
       const n = +s.value;
       if (!n) continue;
       if (s.dataset.w === 'price') {
-        if (m.blended == null) return null;
+        if (m.blended == null) return 'price';
         sum += n * 100 * (hi - Math.log(m.blended)) / (hi - lo || 1);
-      } else sum += n * (m.cats[s.dataset.w] ?? m.score);
+      } else {
+        cats = true;
+        const c = m.cats[s.dataset.w];
+        if (c != null) measured = true;
+        sum += n * (c ?? m.score);
+      }
       w += n;
     }
+    if (cats && !measured) return 'results';
     return w ? sum / w : m.score;
   };
 
@@ -73,7 +81,11 @@
     const since = new Date(data.generated);
     if (age) since.setUTCMonth(since.getUTCMonth() - age);
     const mine = isCustom();
-    for (const m of models) m.shown = mine ? custom(m) : m.score;
+    const out = { price: 0, results: 0 };
+    for (const m of models) {
+      m.shown = mine ? custom(m) : m.score;
+      if (typeof m.shown === 'string') { out[m.shown]++; m.shown = null; }
+    }
     const order = models.filter(m => m.shown != null).sort((a, b) => (mine ? b.shown - a.shown : 0) || a.rank - b.rank);
     order.forEach((m, i) => { m.pos = i + 1; });
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -95,8 +107,8 @@
     }
     board.classList.toggle('custom', mine);
     body.replaceChildren(...list.map(m => rows.get(m.slug)));
-    const hidden = models.length - order.length;
-    $('count').textContent = (list.length ? `Showing ${list.length} of ${models.length} models.` : 'No models match these filters.') + (mine ? ' Your own ranking.' : '') + (hidden ? ` ${hidden} without a listed price are left out.` : '');
+    $('count').textContent = (list.length ? `Showing ${list.length} of ${models.length} models.` : 'No models match these filters.') + (mine ? ' Your own ranking.' : '') +
+      (out.results ? ` ${out.results} with no results in the chosen categories are left out.` : '') + (out.price ? ` ${out.price} without a listed price are left out.` : '');
     for (const s of sliders) s.parentElement.querySelector('output').textContent = s.value;
     $('board').dataset.show = $('show').value;
     showTray();

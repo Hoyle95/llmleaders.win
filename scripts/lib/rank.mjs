@@ -9,7 +9,7 @@
 
 // Raise this when the scoring changes, so old and new ranks are never compared.
 // 2: the Artificial Analysis Index is no longer scored.
-// 3: every category counts the same in total; MathArena added; no model ranked on one source alone.
+// 3: every category counts the same in total; MathArena added; no model ranked on one test suite alone.
 export const METHOD = 3;
 
 const LAMBDA = 0.5, ROUNDS = 60;
@@ -80,7 +80,8 @@ export function categoryScores(prepared, par, category) {
 }
 
 // Who has enough results to be ranked. Tests one source runs together (LiveBench's suites, Arena's boards)
-// share a family, which counts at most maxPerFamily times, so no model is ranked on one source alone.
+// share a family, which counts at most maxPerFamily times, so no model is ranked on one suite alone. Epoch's benchmarks
+// have no family: they are separate tests, so a model can be ranked on Epoch alone.
 // count.get(key).n still counts every benchmark, for showing.
 export function whoIsRanked(benchmarks, { minBenchmarks, minCategories, maxPerFamily }) {
   const count = new Map();

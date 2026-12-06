@@ -135,15 +135,26 @@ async function livebench() {
   const js = await (await get(`${base}/${bundle}`)).text();
   const release = [...js.matchAll(/\[((?:"20\d{6}",?)+)\]/g)].flatMap(m => m[1].match(/20\d{6}/g)).sort().at(-1);
   if (!release) throw new Error('release list not found (site layout changed?)');
-  const data = parseCSV(await (await get(`${base}/data/${release}/table.csv`)).text());
+  const { benchmarks, warnings } = parseLiveBench(await (await get(`${base}/data/${release}/table.csv`)).text());
+  return { asOf: release.replace(/(....)(..)(..)/, '$1-$2-$3'), benchmarks, warnings };
+}
+
+// A suite that is missing or empty is warned about by name, so update.mjs keeps the cached copy of it.
+export function parseLiveBench(csv) {
+  const data = parseCSV(csv), base = 'https://livebench.ai';
   if (!data[0]?.model) throw new Error('unexpected table format');
-  const benchmarks = Object.entries(LIVEBENCH).filter(([c]) => c in data[0]).map(([c, [name, category]]) => ({
-    id: `livebench:${c}`, name: `LiveBench: ${name}`, category, unit: '%', transform: 'logit', url: base, family: 'livebench',
-    rows: data.map(r => ({ model: r.model, score: num(r[c]) })).filter(r => r.score != null).map(r => ({ ...r, score: r.score / 100 })),
-  }));
+  const benchmarks = [], warnings = [];
+  for (const [c, [name, category]] of Object.entries(LIVEBENCH)) {
+    const full = `LiveBench: ${name}`;
+    if (!(c in data[0])) { warnings.push(`${full}: column missing`); continue; }
+    const rows = data.map(r => ({ model: r.model, score: num(r[c]) })).filter(r => r.score != null).map(r => ({ ...r, score: r.score / 100 }));
+    if (!rows.length) { warnings.push(`${full}: no scores`); continue; }
+    benchmarks.push({ id: `livebench:${c}`, name: full, category, unit: '%', transform: 'logit', url: base, family: 'livebench', rows });
+  }
   if (!benchmarks.length) throw new Error('no known LiveBench columns');
   const unknown = Object.keys(data[0]).filter(c => c !== 'model' && !LIVEBENCH[c]);
-  return { asOf: release.replace(/(....)(..)(..)/, '$1-$2-$3'), benchmarks, warnings: unknown.length ? [`unused columns: ${unknown}`] : [] };
+  if (unknown.length) warnings.push(`unused columns: ${unknown}`);
+  return { benchmarks, warnings };
 }
 
 // ---------- MathArena (ETH Zurich and INSAIT) ----------

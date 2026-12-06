@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMathArena } from '../scripts/lib/sources.mjs';
+import { parseMathArena, parseLiveBench } from '../scripts/lib/sources.mjs';
 
 // Shaped like MathArena's summary table: a measured result, a model with no result, one of MathArena's
 // own estimates (not measured, so left out), and a name with a warning and an entity in it.
@@ -21,4 +21,19 @@ ${row('Q&amp;A Model <span class="contamination-warning" title="x">⚠️</span>
 
 test('MathArena: only measured results, with clean names', () => {
   assert.deepEqual(parseMathArena(html), [{ model: 'GPT-6.2 Sol (max)', score: 0.9737 }, { model: 'Q&A Model', score: 0.125 }]);
+});
+
+test('LiveBench: a missing or empty suite is warned about by name', () => {
+  const all = 'model,long_agentic,browser,research,reasoning,data_analysis,coding,design\nm1,10,20,30,40,50,60,70\nm2,11,21,31,41,51,61,71\n';
+  const ok = parseLiveBench(all);
+  assert.equal(ok.benchmarks.length, 7);
+  assert.deepEqual(ok.warnings, []);
+  assert.deepEqual(ok.benchmarks.find(b => b.id === 'livebench:coding').rows, [{ model: 'm1', score: 0.6 }, { model: 'm2', score: 0.61 }]);
+
+  const part = parseLiveBench('model,reasoning,coding,design,extra\nm1,40,60,\nm2,41,61,\n');
+  assert.deepEqual(part.benchmarks.map(b => b.id), ['livebench:reasoning', 'livebench:coding']);
+  // update.mjs keeps the cached copy of a benchmark when a warning starts with its name and a colon.
+  for (const n of ['Long Agentic', 'Browser', 'Research', 'Data Analysis', 'Design'])
+    assert.ok(part.warnings.some(w => w.startsWith(`LiveBench: ${n}:`)), n);
+  assert.ok(part.warnings.includes('unused columns: extra'));
 });
