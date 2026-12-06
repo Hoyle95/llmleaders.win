@@ -61,8 +61,12 @@ a.button { border-color: var(--bar); }
 .top nav a { color: var(--muted); text-decoration: none; padding: 4px 0; }
 .top nav a:hover, .top nav [aria-current] { color: var(--ink); }
 .top nav [aria-current] { box-shadow: 0 2px 0 var(--violet); }
-#theme { display: grid; place-items: center; width: 36px; height: 36px; order: 2; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
-#theme:hover { border-color: var(--bar); }
+#theme, .repo { display: grid; place-items: center; width: 36px; height: 36px; order: 2; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+#theme:hover, .repo:hover { border-color: var(--bar); }
+/* The theme note and buttons stay together, on the right; on a narrow screen they move to the next line as one. */
+.tools { display: flex; align-items: center; gap: 10px; margin-left: auto; order: 2; }
+.repo { order: 3; }
+.repo svg { width: 18px; height: 18px; fill: currentColor; }
 #theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #theme[data-now=light] .sun, #theme[data-now=dark] .moon { display: none; }
 /* Must be readable before the button is pressed (see CLAUDE.md): on hover, on focus, always on touchscreens. */
@@ -211,15 +215,13 @@ figcaption { font-size: .85rem; color: var(--muted); }
   .wrap { padding-left: 14px; padding-right: 14px; }
   h1 { font-size: 1.55rem; }
   .top nav { order: 3; flex-basis: 100%; }
+  #theme-note { max-width: 90px; font-size: .7rem; }
   .top .wrap { column-gap: 12px; }
   th, td { padding: 8px 7px; }
   .name { min-width: 120px; }
   .picks li { flex-basis: calc(50% - 5px); }
   .table:not(#board) { overflow-x: auto; }
   #org { width: 100%; }
-}
-@media (max-width: 380px) {
-  #theme-note { max-width: 90px; font-size: .7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

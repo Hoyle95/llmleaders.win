@@ -143,6 +143,17 @@ Without them (locally, or in a fork) the site builds with a placeholder policy, 
 
 Because of the daily commit, run `git pull` before working on the project.
 
+## Licence
+
+The code is open source under the [GNU Affero General Public License v3](LICENSE), with two additional terms in
+[NOTICE](NOTICE): a site that runs it, or a changed version, must show "Based on LLM Leaders" with a link to
+llmleaders.win on every page, and must use its own name and logo. Running a changed version for others also means
+offering them its source code (AGPL section 13).
+
+The merged ranks and scores (`data/` and the downloads) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+as far as they are ours: credit LLM Leaders (llmleaders.win) with a link. The benchmark results behind them belong to
+their sources, under each source's own terms (below).
+
 ## Data
 
 Epoch AI's data is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Epoch AI, "Capabilities &

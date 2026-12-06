@@ -1,0 +1,28 @@
+LLM Leaders (https://llmleaders.win)
+Copyright (C) 2026 the LLM Leaders authors (https://github.com/Hoyle95/llmleaders.win)
+
+The code is free software under the GNU Affero General Public License, version 3 (see LICENSE). You can read it,
+check how the ranking is made, run it, change it and share it, on the terms of that licence and the additional
+terms below.
+
+Additional terms, under section 7 of the licence
+------------------------------------------------
+
+1. Credit (section 7(b)). A website or other service that runs this code, or a version changed from it, must show
+   on every page, where visitors can see it without searching, the words "Based on LLM Leaders" with a link to
+   https://llmleaders.win. Keep this notice in every copy and changed version.
+
+2. Names and logo (section 7(e)). The licence gives no rights to the names "LLM Leaders" or "llmleaders.win", or
+   to the site's logo. A copy or changed version must use a different name and logo, and must not suggest that it
+   is, or is endorsed by, the original.
+
+Section 13 of the licence also applies: if you run a changed version for others to use over a network, you must
+offer them its source code.
+
+The merged ranking
+------------------
+
+The merged ranks and scores this project makes (the files in data/ and the downloads on the site) are shared under
+Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), as far as they are
+ours: credit "LLM Leaders (llmleaders.win)" with a link. The benchmark results they are made from belong to their
+sources, under each source's own terms (README.md, Data): for example, Epoch AI and Arena under CC BY 4.0.

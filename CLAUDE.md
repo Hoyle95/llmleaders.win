@@ -15,6 +15,9 @@ push. GitHub starts its schedule 8 to 9 hours late, so `worker.js` starts the jo
 
 ## Working rules
 
+- **Licence: AGPL-3.0 (`LICENSE`) with additional terms in `NOTICE`**: copies must show "Based on LLM Leaders" with a
+  link and use another name; the merged scores are CC BY 4.0. The footer's "Source code" link and the licence note under
+  Download must stay, so the method stays open to checking. Don't edit `LICENSE`; terms go in `NOTICE`.
 - **This repo is public: no personal information in it.** No real names, email addresses, local paths or other sites
   (llmleaders.win is fine).
   Commit with a GitHub no-reply address.
