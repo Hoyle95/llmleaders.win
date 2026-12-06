@@ -78,7 +78,10 @@ const pickTitle = { math: 'Best for maths', preference: 'Preferred by people', '
 const hasNew = newRows.length > 0, hasOpen = BEST.some(b => b[0] === 'open-source');
 ctx.hasNew = hasNew;
 
-const picks = BEST.map(([id, , rows, cat]) => [pickTitle[id] || `Best for ${id}`, rows[0], `/best/${id}`, cat]);
+// Decoration only: hidden from screen readers, so the card titles read as before.
+const EMOJI = { coding: '💻', agents: '🤖', reasoning: '🧠', math: '🧮', preference: '❤️', 'open-source': '🔓', budget: '💰', new: '✨', value: '⚖️' };
+const emoji = id => `<span class="emoji" aria-hidden="true">${EMOJI[id]}</span>`;
+const picks = BEST.map(([id, , rows, cat]) => [pickTitle[id] || `Best for ${id}`, rows[0], `/best/${id}`, cat, id]);
 const catAttr = c => (c ? ` data-cat="${c}"` : '');
 // The top three, shown second, first, third on wide screens.
 const podium = `<ol class="podium" aria-label="Top three">${models.slice(0, 3).map(m => `<li><span${medal(m.rank)}>${m.rank}</span>${modelLink(m)}<small>${esc(m.org || '')}</small><b>${m.score.toFixed(1)}</b></li>`).join('')}</ol>`;
@@ -113,7 +116,7 @@ await page({
     itemList('LLM leaderboard', models),
     { '@context': 'https://schema.org', '@type': 'Dataset', name: 'LLM Leaders merged AI model ranking', description: `Overall and category scores for ${total} large language models, merged from ${data.benchmarks.length} public benchmarks and refreshed daily.`, url: `${SITE}/`, keywords: ['LLM leaderboard', 'AI benchmarks', 'large language models'], dateModified: data.generated, isAccessibleForFree: true, creator: { '@type': 'Organization', name: NAME, url: `${SITE}/` }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/llm-leaders.csv` }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/data/llm-leaders.json` }] },
   ],
-  body: `${podium}<ul class="picks">${picks.map(([t, m, href, cat]) => `<li${catAttr(cat)}><a href="${href}">${esc(t)}</a><b>${modelLink(m)}</b><small>${esc(m.org || '')}</small></li>`).join('')}</ul>
+  body: `${podium}<ul class="picks">${picks.map(([t, m, href, cat, id]) => `<li${catAttr(cat)}>${emoji(id)}<a href="${href}">${esc(t)}</a><b>${modelLink(m)}</b><small>${esc(m.org || '')}</small></li>`).join('')}</ul>
 <section class="news">${newest.length ? `<div><h2>New models</h2><ul>${newest.map(m => `<li>${modelLink(m)} <small>${day(m.date, true)} · ranked ${ordinal(m.rank)}</small></li>`).join('')}</ul><p><a href="/best/new">All new models</a></p></div>` : ''}
 <div><h2>Biggest movers</h2>${v.movers.length ? `<ul>${v.movers.slice(0, 6).map(m => `<li>${move(m)} ${modelLink(m)} <small>now ${ordinal(m.rank)}</small></li>`).join('')}</ul><p class="muted">Since ${day(v.base.date)}.</p>` : `<p class="muted">${v.base ? `No rank changes since ${day(v.base.date)}.` : `Rank tracking started on ${day(v.tracked)}. Changes will show here.`}</p>`}</div></section>
 <h2 id="ranking">Full ranking</h2>
@@ -161,11 +164,16 @@ if (newRows.length) await page({
   body: `${table([['Released', 1], ['Model', 1], ['Score'], ['Overall rank'], ['Price in'], ['Price out']], newRows.map(m => `<tr><td class="left">${day(m.date, true)}</td><th scope="row" class="left name">${modelLink(m)}${m.open ? '<span class="tag">open</span>' : ''}<small>${esc(m.org || '')}</small></th>${scoreCell(m.score, true)}<td>${m.rank}</td><td>${price(m.input)}</td><td>${price(m.output)}</td></tr>`))}<h2>More lists</h2>${bestLinks('new')}`,
 });
 
+// Best value at three budgets: the highest-scoring best-value model within each (cheapest first, so the last fits).
+const valuePicks = [[1, `Under ${price(1)}`], [5, `Under ${price(5)}`], [Infinity, 'Any price']]
+  .map(([max, label]) => [label, v.frontier.filter(m => m.score > 0 && m.blended <= max).at(-1)])
+  .filter(([, m], i, all) => m && all.findIndex(x => x[1] === m) === i);
+
 await page({
   path: '/best', title: `Best LLM for every task (${month}) | ${NAME}`,
   description: `The best AI model for coding, agents, reasoning, maths and more, the best open-weight model and the best cheap model. Ranked from ${data.benchmarks.length} benchmarks, updated daily.`,
   h1: 'Best LLM for every task', crumbs: [['Best for…', '/best']], lead: 'The top three models for each kind of work. Choose a list to see the rest.',
-  body: `<div class="cards">${BEST.map(([id, title, rows, cat]) => `<section${catAttr(cat)}><h2><a href="/best/${id}">${esc(title)}</a></h2><ol>${rows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${(cat ? m.cats[cat] : m.score).toFixed(1)}</small></li>`).join('')}</ol></section>`).join('')}${newRows.length ? `<section><h2><a href="/best/new">Newest LLMs</a></h2><ol>${newRows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${day(m.date, true)}</small></li>`).join('')}</ol></section>` : ''}<section><h2><a href="/value">Best value LLMs</a></h2><p>Score against price, and the models nothing cheaper can beat.</p></section></div>`,
+  body: `<div class="cards">${BEST.map(([id, title, rows, cat]) => `<section${catAttr(cat)}>${emoji(id)}<h2><a href="/best/${id}">${esc(title)}</a></h2><ol>${rows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${(cat ? m.cats[cat] : m.score).toFixed(1)}</small></li>`).join('')}</ol></section>`).join('')}${newRows.length ? `<section>${emoji('new')}<h2><a href="/best/new">Newest LLMs</a></h2><ol>${newRows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${day(m.date, true)}</small></li>`).join('')}</ol></section>` : ''}<section>${emoji('value')}<h2><a href="/value">Best value LLMs</a></h2><ul class="budgets">${valuePicks.map(([label, m]) => `<li><small>${label}</small>${modelLink(m)} <small>${price(m.blended)}</small></li>`).join('')}</ul><p class="muted">Nothing cheaper scores higher. Price per million tokens.</p></section></div>`,
 });
 
 // ---------- Value ----------

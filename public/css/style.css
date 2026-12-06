@@ -86,8 +86,13 @@ footer p { max-width: none; }
 .podium b { margin-top: 6px; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .podium li:nth-child(1) b { font-size: 2.1rem; }
 .podium span { margin-bottom: 6px; }
-.picks { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; }
+.picks { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.picks li { flex: 0 1 220px; }
 .picks li { display: grid; align-content: start; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--cat, var(--off)); border-radius: 8px; transition: transform .15s, box-shadow .15s; }
+/* Emoji sit in the top right corner of the cards. */
+.picks li, .cards section { position: relative; }
+.emoji { position: absolute; top: 10px; right: 12px; font-size: 1.5rem; line-height: 1; }
+.picks li > a, .cards h2 { padding-right: 2.2rem; }
 .picks li:hover, .cards section:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / .12); }
 .picks li > a { font-size: .8rem; color: var(--muted); text-decoration: none; }
 .picks li > a:hover { text-decoration: underline; }
@@ -165,13 +170,17 @@ tbody .m1, tbody .m2, tbody .m3 { font-size: .85rem; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; max-width: none; }
 .pills a { padding: 5px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-decoration: none; font-size: .9rem; }
 .pills a:hover { border-color: var(--cat, var(--bar)); }
-.pills [data-cat]::before, #board thead [class*=c-]::before, tr[data-cat] th::before, h2[data-cat]::before, .groups [data-cat] h3::before, .cards [data-cat] h2::before {
+.pills [data-cat]::before, #board thead [class*=c-]::before, tr[data-cat] th::before, h2[data-cat]::before, .groups [data-cat] h3::before {
   content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .45em; border-radius: 50%; background: var(--cat); vertical-align: .08em; }
 #board thead :is(.c-score, .c-eci, .c-aa, .c-input, .c-output, .c-n, .c-rank, .c-name, .c-pick)::before { display: none; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.cards section { flex: 0 1 380px; }
 .cards section { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--cat, var(--off)); border-radius: 8px; transition: transform .15s, box-shadow .15s; }
 .cards h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .cards ol { margin: 0; padding-left: 1.3em; }
+.budgets { margin: 0; padding: 0; list-style: none; }
+.budgets li > small:first-child { display: block; margin-top: 4px; font-weight: 600; }
+.cards .muted { margin: 8px 0 0; font-size: .8rem; }
 
 /* Charts */
 figure { margin: 0 0 20px; overflow-x: auto; }
@@ -205,7 +214,7 @@ figcaption { font-size: .85rem; color: var(--muted); }
   .top .wrap { column-gap: 12px; }
   th, td { padding: 8px 7px; }
   .name { min-width: 120px; }
-  .picks { grid-template-columns: 1fr 1fr; }
+  .picks li { flex-basis: calc(50% - 5px); }
   .table:not(#board) { overflow-x: auto; }
   #org { width: 100%; }
 }
