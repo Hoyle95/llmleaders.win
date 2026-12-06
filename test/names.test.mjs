@@ -31,3 +31,10 @@ test('resolver prefers exact matches', () => {
   assert.equal(r('DeepSeek-V4-Pro (High, 20260813)'), r('DeepSeek V4 Pro 0813'));
   assert.equal(r('DeepSeek-V4-Pro Preview (High)'), r('DeepSeek-V4-Pro'));
 });
+
+test('names other sources use for Epoch models', () => {
+  const r = buildResolver([{ name: 'Amazon Ergo', versions: ['Ergo'] }, { name: 'Grok 4.20', versions: ['grok-4-20', 'grok-4.20-0309-reasoning'] }]);
+  assert.equal(r('ergo-1.0'), r('Amazon Ergo'));
+  assert.equal(r('Grok 4.20 Beta (Reasoning, 0309)'), r('Grok 4.20'));
+  assert.notEqual(r('Grok 4.20 Multi-Agent Beta (0309)'), r('Grok 4.20'));
+});

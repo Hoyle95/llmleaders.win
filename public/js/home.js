@@ -87,7 +87,9 @@
     for (const th of heads) th.dataset.k === key ? th.setAttribute('aria-sort', asc ? 'ascending' : 'descending') : th.removeAttribute('aria-sort');
     for (const m of list) {
       const tr = rows.get(m.slug), score = tr.querySelector('.c-score');
-      tr.querySelector('.c-rank b').textContent = m.pos;
+      const rank = tr.querySelector('.c-rank b');
+      rank.textContent = m.pos;
+      rank.className = m.pos <= 3 ? `m${m.pos}` : '';
       score.querySelector('b').textContent = m.shown.toFixed(1);
       score.querySelector('rect').setAttribute('width', Math.max(0, Math.min(100, m.shown)) + '%');
     }

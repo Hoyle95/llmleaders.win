@@ -1,7 +1,7 @@
 // Joins every source into one row per model. The likeliest place for silent errors: see test/merge.test.mjs.
 import { buildResolver } from './names.mjs';
 
-const ORGS = { Google: 'Google DeepMind', Nvidia: 'NVIDIA', 'Meta AI': 'Meta', 'Z.ai (Zhipu AI)': 'Z.ai', 'Xiaomi Corp': 'Xiaomi', Moonshot: 'Moonshot AI', MoonshotAI: 'Moonshot AI', Reflection: 'Reflection AI' };
+const ORGS = { Google: 'Google DeepMind', Nvidia: 'NVIDIA', 'Meta AI': 'Meta', 'Z.ai (Zhipu AI)': 'Z.ai', 'Xiaomi Corp': 'Xiaomi', Moonshot: 'Moonshot AI', MoonshotAI: 'Moonshot AI', Reflection: 'Reflection AI', Qwen: 'Alibaba', SpaceXSI: 'xAI' };
 export const cleanOrg = o => { const first = o?.split(',')[0].trim(); return first ? ORGS[first] || first : null; };
 // Five digits: removes floating-point noise, so equal scores share a rank.
 export const round = x => +x.toPrecision(5);

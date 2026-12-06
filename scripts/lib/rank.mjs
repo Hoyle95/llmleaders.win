@@ -9,7 +9,8 @@
 
 // Raise this when the scoring changes, so old and new ranks are never compared.
 // 2: the Artificial Analysis Index is no longer scored.
-export const METHOD = 2;
+// 3: every category counts the same in total; MathArena added; no model ranked on one source alone.
+export const METHOD = 3;
 
 const LAMBDA = 0.5, ROUNDS = 60;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
@@ -24,14 +25,17 @@ export function transform(x, kind) {
 export function prepare(benchmarks) {
   const perCat = {};
   for (const b of benchmarks) perCat[b.category] = (perCat[b.category] || 0) + 1;
+  // Every category gets the same total weight, so one with many benchmarks can't outweigh one with few.
+  // The total over all benchmarks is kept as it was under METHOD 2 (sum of sqrt(n)), so the pull
+  // towards the average for models with few results (LAMBDA) stays as strong as before.
+  const counts = Object.values(perCat), share = counts.reduce((s, n) => s + Math.sqrt(n), 0) / counts.length;
   return benchmarks.map(b => {
     const keys = [...b.scores.keys()], y = keys.map(k => transform(b.scores.get(k), b.transform));
     const m = mean(y), sd = Math.sqrt(mean(y.map(v => (v - m) ** 2))) || 1;
     return {
       id: b.id, category: b.category, keys,
       y: y.map(v => Math.max(-3, Math.min(3, (v - m) / sd))),
-      // Benchmarks in a crowded category each count for a bit less.
-      w: 1 / Math.sqrt(perCat[b.category]),
+      w: share / perCat[b.category],
     };
   });
 }
@@ -73,6 +77,21 @@ export function categoryScores(prepared, par, category) {
     });
   });
   return new Map([...top].map(([k, v]) => [k, v / (bot.get(k) + 0.25)]));
+}
+
+// Who has enough results to be ranked. Tests one source runs together (LiveBench's suites, Arena's boards)
+// share a family, which counts at most maxPerFamily times, so no model is ranked on one source alone.
+// count.get(key).n still counts every benchmark, for showing.
+export function whoIsRanked(benchmarks, { minBenchmarks, minCategories, maxPerFamily }) {
+  const count = new Map();
+  for (const b of benchmarks) for (const k of b.scores.keys()) {
+    const c = count.get(k) || { n: 0, cats: new Set(), families: new Map() };
+    const f = b.family || b.id;
+    c.n++; c.cats.add(b.category); c.families.set(f, (c.families.get(f) || 0) + 1); count.set(k, c);
+  }
+  const counted = c => [...c.families.values()].reduce((s, n) => s + Math.min(n, maxPerFamily), 0);
+  const eligible = [...count].filter(([, c]) => counted(c) >= minBenchmarks && c.cats.size >= minCategories).map(([k]) => k);
+  return { count, eligible };
 }
 
 // 90% rank range: refit on resampled benchmarks and see how far ranks move.

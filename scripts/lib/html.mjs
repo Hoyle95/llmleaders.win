@@ -10,6 +10,7 @@ export const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 
 export const list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
 export const num = n => n.toLocaleString('en-GB');
 // Widths are SVG attributes because the security policy blocks inline styles.
+export const medal = n => (n <= 3 ? ` class="m${n}"` : '');
 export const bar = v => `<svg class="bar" aria-hidden="true"><rect width="${Math.max(0, Math.min(100, v)).toFixed(1)}%" height="4" rx="2"/></svg>`;
 
 export function result(b, s) {
@@ -63,9 +64,10 @@ ${(page.scripts || []).map(s => `<script src="${ctx.asset(s)}" defer></script>`)
 ${data.map(ld).join('\n')}
 </head>
 <body>
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs><linearGradient id="lead" gradientUnits="userSpaceOnUse" x1="0" x2="100%" y1="0" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">${NAME}</a>
+<a class="brand" href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 9h3v4.500h-3zM6.500 3h3v10.500h-3zM10.500 6.500h3v7h-3z"/></svg>${NAME}</a>
 <nav aria-label="Main">${NAV.map(([p, t]) => `<a href="${p}"${p === page.path || (p !== '/' && page.path.startsWith(p + '/')) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 <button id="theme" type="button" aria-describedby="theme-note" hidden><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button><span id="theme-note">Saves your choice on this device</span>
 </div></header>
@@ -76,7 +78,7 @@ ${page.lead ? `<p class="lead">${page.lead}</p>` : ''}
 ${page.body}
 </main>
 <footer><div class="wrap">
-<p>Updated ${day(ctx.data.generated)}. Data from <a href="https://epoch.ai/benchmarks" rel="noopener">Epoch AI</a> and <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" rel="noopener">Arena</a> (both <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, rescaled and merged here), <a href="https://livebench.ai" rel="noopener">LiveBench</a>, <a href="https://artificialanalysis.ai" rel="noopener">Artificial Analysis</a>, <a href="https://www.designarena.ai" rel="noopener">Design Arena</a> and <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>. Not affiliated with any of them.</p>
+<p>Updated ${day(ctx.data.generated)}. Data from <a href="https://epoch.ai/benchmarks" rel="noopener">Epoch AI</a> and <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" rel="noopener">Arena</a> (both <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, rescaled and merged here), <a href="https://livebench.ai" rel="noopener">LiveBench</a>, <a href="https://matharena.ai" rel="noopener">MathArena</a>, <a href="https://artificialanalysis.ai" rel="noopener">Artificial Analysis</a>, <a href="https://www.designarena.ai" rel="noopener">Design Arena</a> and <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>. Not affiliated with any of them.</p>
 <p>${ctx.hasNew ? '<a href="/best/new">New models</a> · ' : ''}<a href="/companies">Companies</a> · <a href="/benchmarks">Benchmarks</a> · <a href="/how-it-works">How it works</a> · <a href="/how-it-works#download">Download</a> · <a href="/privacy">Privacy policy</a></p>${ctx.credit ? `
 <p>Made by ${link(ctx.credit.name, ctx.credit.url)}</p>` : ''}
 </div></footer>

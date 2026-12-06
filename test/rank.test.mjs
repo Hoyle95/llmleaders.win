@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, fit } from '../scripts/lib/rank.mjs';
+import { prepare, fit, whoIsRanked } from '../scripts/lib/rank.mjs';
 import { parseCSV } from '../scripts/lib/util.mjs';
 
 const bench = (id, category, o) => ({ id, category, transform: 'linear', scores: new Map(Object.entries(o)) });
@@ -15,4 +15,22 @@ test('a strong model on hard tests beats a weak model on easy tests', () => {
 
 test('CSV with quoted commas, quotes and newlines', () => {
   assert.deepEqual(parseCSV('a,b\r\n"x, ""y""","line\nbreak"\n'), [{ a: 'x, "y"', b: 'line\nbreak' }]);
+});
+
+test('every category gets the same total weight', () => {
+  const s = { a: 1, b: 2, c: 3 };
+  const p = prepare([bench('x1', 'x', s), bench('x2', 'x', s), bench('x3', 'x', s), bench('x4', 'x', s), bench('y1', 'y', s)]);
+  const total = c => p.filter(b => b.category === c).reduce((t, b) => t + b.w, 0);
+  assert.ok(Math.abs(total('x') - total('y')) < 1e-9);
+  // Same overall total as before (sqrt(4) + sqrt(1)), so the pull towards the average doesn't change.
+  assert.ok(Math.abs(total('x') + total('y') - 3) < 1e-9);
+});
+
+test('no model is ranked on one source alone', () => {
+  const one = { solo: 1, both: 1 };
+  const suite = (id, category) => ({ ...bench(id, category, one), family: 'suite' });
+  const other = (id, category) => bench(id, category, { both: 1 });
+  const { eligible, count } = whoIsRanked([suite('s1', 'a'), suite('s2', 'a'), suite('s3', 'b'), suite('s4', 'b'), suite('s5', 'b'), other('o1', 'a'), other('o2', 'b')], { minBenchmarks: 4, minCategories: 2, maxPerFamily: 2 });
+  assert.deepEqual(eligible, ['both']);
+  assert.equal(count.get('solo').n, 5);
 });

@@ -3,14 +3,14 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SOURCES, CATEGORIES } from './lib/sources.mjs';
 import { merge } from './lib/merge.mjs';
-import { prepare, fit, categoryScores, rankRanges, METHOD } from './lib/rank.mjs';
+import { prepare, fit, categoryScores, rankRanges, whoIsRanked, METHOD } from './lib/rank.mjs';
 import { problems } from './lib/guard.mjs';
 import { assignSlugs } from './lib/slugs.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data'), CACHE = path.join(DATA, 'cache'), HISTORY = path.join(DATA, 'history');
 const OUT = path.join(DATA, 'leaderboard.json'), SLUGS = path.join(DATA, 'slugs.json'), PAIRS = path.join(DATA, 'pairs.json');
-const MIN_BENCHMARKS = 4, MIN_CATEGORIES = 2, MIN_MODELS = 8;
+const MIN_BENCHMARKS = 4, MIN_CATEGORIES = 2, MIN_MODELS = 8, MAX_PER_FAMILY = 2;
 const FORCE = process.argv.includes('--force');
 const readJSON = (f, fallback) => readFile(f, 'utf8').then(JSON.parse).catch(e => { if (e.code === 'ENOENT') return fallback; throw e; });
 
@@ -50,12 +50,7 @@ for (const s of skipped) console.log(`skipped  ${s}`);
 
 const prepared = prepare(benchmarks);
 const { theta, par } = fit(prepared);
-const count = new Map();
-for (const b of benchmarks) for (const k of b.scores.keys()) {
-  const c = count.get(k) || { n: 0, cats: new Set() };
-  c.n++; c.cats.add(b.category); count.set(k, c);
-}
-const eligible = [...count].filter(([, c]) => c.n >= MIN_BENCHMARKS && c.cats.size >= MIN_CATEGORIES).map(([k]) => k);
+const { count, eligible } = whoIsRanked(benchmarks, { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY });
 if (!eligible.length) throw new Error('No model has enough results to rank.');
 const ranges = rankRanges(prepared, eligible);
 
@@ -84,9 +79,9 @@ const rows = eligible.sort((a, b) => theta.get(b) - theta.get(a)).map((k, i) => 
 
 const out = {
   generated: new Date().toISOString(), method: METHOD, categories: CATEGORIES,
-  rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, notRanked: count.size - eligible.length },
+  rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY, notRanked: count.size - eligible.length },
   sources: loaded.map(l => ({ id: l.src.id, name: l.src.name, url: l.src.url, note: l.src.note, status: l.status, asOf: l.data?.asOf || null, newest: l.data?.newest || null, fetched: l.fetched })),
-  benchmarks: benchmarks.map(b => ({ id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, models: b.scores.size, stale: b.stale })),
+  benchmarks: benchmarks.map(b => ({ id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, family: b.family || null, models: b.scores.size, stale: b.stale })),
   models: rows,
 };
 

@@ -5,5 +5,9 @@
   // llmleaders.win is attached to the Worker in Cloudflare, not here.
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "dist", "not_found_handling": "404-page" }
+  // Static files are served first; worker.js only starts the daily update (and answers requests that match no file).
+  "main": "worker.js",
+  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page" },
+  "triggers": { "crons": ["30 5 * * *"] },
+  "observability": { "enabled": true }
 }

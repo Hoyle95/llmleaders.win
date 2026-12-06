@@ -8,8 +8,9 @@ features, sources, scoring or setup change.
 
 ## Hosting
 
-Public GitHub repo. A daily GitHub Action (with two backup times, as GitHub can skip one) commits new scores to `main`, and Cloudflare Workers Builds deploys every
-push. The live site is llmleaders.win (and www); the domain is attached in Cloudflare, not in
+Public GitHub repo. A daily GitHub Action commits new scores to `main`, and Cloudflare Workers Builds deploys every
+push. GitHub starts its schedule 8 to 9 hours late, so `worker.js` starts the job at 05:30 UTC through the GitHub API
+(secrets `GITHUB_REPO` and `GITHUB_TOKEN`, set in Cloudflare only); the GitHub schedule stays as a backup. The live site is llmleaders.win (and www); the domain is attached in Cloudflare, not in
 `wrangler.jsonc`, so deploys don't need access to its zone.
 
 ## Working rules
@@ -62,8 +63,11 @@ each model one key -> `rank.mjs` scores ->
   alternating least squares; missing results are left out.
 - Percentages go through a logit, METR time through a log, Elo-like scores and dollars stay linear. Then each
   benchmark is standardised and capped at +/-3 SD.
-- A benchmark's weight is 1 / sqrt(number in its category), so crowded categories don't take over.
-- Models with few results are pulled towards the average. To be ranked: 4+ benchmarks in 2+ categories.
+- Every category gets the same total weight, split evenly over its benchmarks (METHOD 3; before, 1 / sqrt(n) each,
+  which let coding count twice as much as maths). The overall total is kept, so the pull to the average is unchanged.
+- Models with few results are pulled towards the average. To be ranked: 4+ benchmarks in 2+ categories, where tests
+  one source runs together (a `family`: LiveBench, Arena, MathArena) count at most twice. So no model is ranked on one
+  source alone; LiveBench's 7 suites used to be enough by themselves.
 - Rank range: 150 refits on resampled benchmarks, middle 90%, fixed seed.
 - Displayed so the best model is 100 and the middle ranked model is 50.
 - **Combined indices are never scored** (Epoch's ECI, the Artificial Analysis Index): they're built from benchmarks
@@ -92,12 +96,18 @@ each model one key -> `rank.mjs` scores ->
   come first. Uses the style-controlled boards where they exist. Search is left out (it tests search setups).
 - **LiveBench**: v2 data is at `livebench.ai/data/<release>/table.csv`; the release list is only in the site's
   script bundle. The CSVs in its GitHub repo stop at June 2026.
+- **MathArena** (ETH Zurich and INSAIT, code MIT): new competitions and recent arXiv papers. Two summary tables, read
+  from `/competition_tables/<id>` (HTML inside JSON). Only measured cells (`data-predicted="no"`) are used, never
+  MathArena's own estimates. Credit them (footer).
 - **OpenRouter**: carries the Artificial Analysis Index and Design Arena Elos without a key. `:batch` and `:free`
   variants are skipped. Design Arena is the mean over its "models" categories, for models with at least 6.
   Prices are the base tier.
 
 Considered and left out: BenchLM (already an aggregate, CC BY-NC), llm-stats/zeroeval (API by request), Artificial
-Analysis's own API (needs a key), Aider (last run October 2025) and the SWE-bench site (last entries February 2026).
+Analysis's own API (needs a key), Aider (last run October 2025) and the SWE-bench site (last entries February 2026). Checked December 2026: LiveCodeBench
+(data not updated since August 2025), the Berkeley function-calling board (last update December 2025, and Epoch rates it
+flawed), Scale SEAL (many boards deprecated, terms unclear). Worth a look later: Vals.ai (check terms and a data
+feed), Kaggle Game Arena (no current data found).
 
 ## Open points
 

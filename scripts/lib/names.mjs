@@ -23,6 +23,9 @@ const ALIASES = {
   'beam1-0-501ba23b': 'beam1-0',
   'nemotronsupervl3-5': 'nemotron3-5supervl',
   'nvidianemotron3-5supervl120ba12b': 'nemotron3-5supervl',
+  'ergo1-0': 'amazonergo',
+  // Epoch lists grok-4.20-0309-reasoning as a version of Grok 4.20.
+  'grok4-20beta0309': 'grok4-20',
 };
 
 const join = s => s.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

@@ -70,3 +70,10 @@ test('floating-point noise does not split a tie', () => {
   const { benchmarks: [b] } = merge({ x: { benchmarks: [bench('b', { 'Model A': 0.1 + 0.2, 'Model B': 0.3 })] } }, 1);
   assert.equal(new Set(b.scores.values()).size, 1);
 });
+
+test('company names are made consistent', async () => {
+  const { cleanOrg } = await import('../scripts/lib/merge.mjs');
+  assert.equal(cleanOrg('Qwen'), 'Alibaba');
+  assert.equal(cleanOrg('SpaceXSI'), 'xAI');
+  assert.equal(cleanOrg('Alibaba,Other Lab'), 'Alibaba');
+});

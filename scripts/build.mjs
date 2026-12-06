@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { SITE, NAME, esc, link, day, price, ordinal, list, num, bar, result, layout } from './lib/html.mjs';
+import { SITE, NAME, esc, link, day, price, ordinal, list, num, bar, medal, result, layout } from './lib/html.mjs';
 import { CATS, BUDGET, buildView, rankChart, valueChart } from './lib/view.mjs';
 import { slugify } from './lib/slugs.mjs';
 import { get } from './lib/util.mjs';
@@ -68,7 +68,7 @@ const BEST = [
   ['coding', 'Best LLM for coding', v.category.coding, 'coding', 'Scored on software engineering, agentic coding and competitive programming benchmarks, plus Arena WebDev votes.'],
   ['agents', 'Best LLM for agents and real work', v.category.agents, 'agents', 'Scored on long tasks, computer and browser use, research and paid-work benchmarks.'],
   ['reasoning', 'Best LLM for reasoning', v.category.reasoning, 'reasoning', 'Scored on hard science, logic, puzzle and factual-knowledge benchmarks.'],
-  ['math', 'Best LLM for maths', v.category.math, 'math', 'Scored on research-level and proof-based mathematics benchmarks.'],
+  ['math', 'Best LLM for maths', v.category.math, 'math', 'Scored on research-level and proof-based mathematics benchmarks, and on new competition problems.'],
   ['preference', 'Best LLM by human preference', v.category.preference, 'preference', 'Based on blind votes by people choosing between two answers.'],
   ['open-source', 'Best open-weight LLM', openRows, null, 'Models whose weights you can download and run yourself, often called open source.'],
   ['budget', 'Best cheap LLM', budgetRows, null, `The strongest models costing ${price(BUDGET)} or less per million tokens, counting three input tokens for every output token.`],
@@ -78,7 +78,10 @@ const pickTitle = { math: 'Best for maths', preference: 'Preferred by people', '
 const hasNew = newRows.length > 0, hasOpen = BEST.some(b => b[0] === 'open-source');
 ctx.hasNew = hasNew;
 
-const picks = [['Best overall', models[0], '/'], ...BEST.map(([id, , rows]) => [pickTitle[id] || `Best for ${id}`, rows[0], `/best/${id}`])];
+const picks = BEST.map(([id, , rows, cat]) => [pickTitle[id] || `Best for ${id}`, rows[0], `/best/${id}`, cat]);
+const catAttr = c => (c ? ` data-cat="${c}"` : '');
+// The top three, shown second, first, third on wide screens.
+const podium = `<ol class="podium" aria-label="Top three">${models.slice(0, 3).map(m => `<li><span${medal(m.rank)}>${m.rank}</span>${modelLink(m)}<small>${esc(m.org || '')}</small><b>${m.score.toFixed(1)}</b></li>`).join('')}</ol>`;
 
 // ---------- Home ----------
 
@@ -89,7 +92,7 @@ const COLS = [
   ['input', '$ in', 'US dollars per million input tokens'], ['output', '$ out', 'US dollars per million output tokens'],
   ['n', 'Results', 'Number of benchmarks with a result'],
 ];
-const homeRow = m => `<tr data-s="${m.slug}"><td class="left rank c-rank"><b>${m.rank}</b>${move(m)}${m.range && m.range[0] !== m.range[1] ? `<small title="90% rank range">${m.range[0]}–${m.range[1]}</small>` : ''}</td>${nameCell(m).replace('class="left name"', 'class="left name c-name"')}${COLS.map(([id]) => {
+const homeRow = m => `<tr data-s="${m.slug}"><td class="left rank c-rank"><b${medal(m.rank)}>${m.rank}</b>${move(m)}${m.range && m.range[0] !== m.range[1] ? `<small title="90% rank range">${m.range[0]}–${m.range[1]}</small>` : ''}</td>${nameCell(m).replace('class="left name"', 'class="left name c-name"')}${COLS.map(([id]) => {
   const x = id === 'score' ? m.score : id in data.categories ? m.cats[id] : m[id];
   const t = x == null ? '<span class="none">–</span>' : id === 'score' ? `<b>${x.toFixed(1)}</b>${bar(x)}` : id in data.categories ? x.toFixed(1) + bar(x) : id === 'eci' || id === 'aa' ? x.toFixed(0) : id === 'n' ? x : price(x);
   return `<td class="c-${id}">${t}</td>`;
@@ -110,7 +113,7 @@ await page({
     itemList('LLM leaderboard', models),
     { '@context': 'https://schema.org', '@type': 'Dataset', name: 'LLM Leaders merged AI model ranking', description: `Overall and category scores for ${total} large language models, merged from ${data.benchmarks.length} public benchmarks and refreshed daily.`, url: `${SITE}/`, keywords: ['LLM leaderboard', 'AI benchmarks', 'large language models'], dateModified: data.generated, isAccessibleForFree: true, creator: { '@type': 'Organization', name: NAME, url: `${SITE}/` }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/llm-leaders.csv` }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/data/llm-leaders.json` }] },
   ],
-  body: `<ul class="picks">${picks.map(([t, m, href]) => `<li><a href="${href}">${esc(t)}</a><b>${modelLink(m)}</b><small>${esc(m.org || '')}</small></li>`).join('')}</ul>
+  body: `${podium}<ul class="picks">${picks.map(([t, m, href, cat]) => `<li${catAttr(cat)}><a href="${href}">${esc(t)}</a><b>${modelLink(m)}</b><small>${esc(m.org || '')}</small></li>`).join('')}</ul>
 <section class="news">${newest.length ? `<div><h2>New models</h2><ul>${newest.map(m => `<li>${modelLink(m)} <small>${day(m.date, true)} · ranked ${ordinal(m.rank)}</small></li>`).join('')}</ul><p><a href="/best/new">All new models</a></p></div>` : ''}
 <div><h2>Biggest movers</h2>${v.movers.length ? `<ul>${v.movers.slice(0, 6).map(m => `<li>${move(m)} ${modelLink(m)} <small>now ${ordinal(m.rank)}</small></li>`).join('')}</ul><p class="muted">Since ${day(v.base.date)}.</p>` : `<p class="muted">${v.base ? `No rank changes since ${day(v.base.date)}.` : `Rank tracking started on ${day(v.tracked)}. Changes will show here.`}</p>`}</div></section>
 <h2 id="ranking">Full ranking</h2>
@@ -134,7 +137,7 @@ await page({
 
 // ---------- Best for ----------
 
-const bestLinks = cur => `<p class="pills">${[...BEST.map(b => [b[0], b[1]]), ...(hasNew ? [['new', 'Newest LLMs']] : [])].filter(([id]) => id !== cur).map(([id, t]) => `<a href="/best/${id}">${esc(t)}</a>`).join('')}</p>`;
+const bestLinks = cur => `<p class="pills">${[...BEST.map(b => [b[0], b[1], b[3]]), ...(hasNew ? [['new', 'Newest LLMs']] : [])].filter(([id]) => id !== cur).map(([id, t, cat]) => `<a href="/best/${id}"${catAttr(cat)}>${esc(t)}</a>`).join('')}</p>`;
 
 for (const [id, title, rows, cat, about] of BEST) {
   const top = rows.slice(0, 50), value = m => (cat ? m.cats[cat] : m.score);
@@ -144,7 +147,7 @@ for (const [id, title, rows, cat, about] of BEST) {
     description: `${top[0].name} is the ${title.toLowerCase().replace('llm', 'LLM')}, followed by ${top[1].name} and ${top[2].name}. ${top.length} models compared using ${benches ? benches.length : data.benchmarks.length} benchmarks, updated daily.`,
     h1: `${title}, ${month}`, crumbs: [['Best for…', '/best'], [title, `/best/${id}`]], jsonld: [itemList(title, rows)],
     lead: `<b>${modelLink(top[0])}</b>${top[0].org ? ` by ${orgLink(top[0].org)}` : ''} comes first, followed by ${modelLink(top[1])} and ${modelLink(top[2])}. ${esc(about)}`,
-    body: `${table([['#', 1], ['Model', 1], [cat ? data.categories[cat] : 'Score'], ['Overall rank'], ['Price in'], ['Price out']], top.map((m, i) => `<tr><td class="left rank"><b>${i + 1}</b></td>${nameCell(m)}${scoreCell(value(m), true)}<td>${m.rank}</td><td>${price(m.input)}</td><td>${price(m.output)}</td></tr>`))}
+    body: `${cat ? `<div data-cat="${cat}">` : '<div>'}${table([['#', 1], ['Model', 1], [cat ? data.categories[cat] : 'Score'], ['Overall rank'], ['Price in'], ['Price out']], top.map((m, i) => `<tr><td class="left rank"><b${medal(i + 1)}>${i + 1}</b></td>${nameCell(m)}${scoreCell(value(m), true)}<td>${m.rank}</td><td>${price(m.input)}</td><td>${price(m.output)}</td></tr>`))}</div>
 <p class="muted">Prices are OpenRouter's starting price in US dollars per million tokens.${cat ? ` A model needs at least ${CATS[cat].min} ${CATS[cat].name} results to be listed.` : ''}</p>
 ${benches ? `<h2>Benchmarks used</h2><p>${benches.map(b => link(b.name, b.url)).join(', ')}.</p>` : ''}<h2>More lists</h2>${bestLinks(id)}`,
   });
@@ -162,7 +165,7 @@ await page({
   path: '/best', title: `Best LLM for every task (${month}) | ${NAME}`,
   description: `The best AI model for coding, agents, reasoning, maths and more, the best open-weight model and the best cheap model. Ranked from ${data.benchmarks.length} benchmarks, updated daily.`,
   h1: 'Best LLM for every task', crumbs: [['Best for…', '/best']], lead: 'The top three models for each kind of work. Choose a list to see the rest.',
-  body: `<div class="cards">${BEST.map(([id, title, rows, cat]) => `<section><h2><a href="/best/${id}">${esc(title)}</a></h2><ol>${rows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${(cat ? m.cats[cat] : m.score).toFixed(1)}</small></li>`).join('')}</ol></section>`).join('')}${newRows.length ? `<section><h2><a href="/best/new">Newest LLMs</a></h2><ol>${newRows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${day(m.date, true)}</small></li>`).join('')}</ol></section>` : ''}<section><h2><a href="/value">Best value LLMs</a></h2><p>Score against price, and the models nothing cheaper can beat.</p></section></div>`,
+  body: `<div class="cards">${BEST.map(([id, title, rows, cat]) => `<section${catAttr(cat)}><h2><a href="/best/${id}">${esc(title)}</a></h2><ol>${rows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${(cat ? m.cats[cat] : m.score).toFixed(1)}</small></li>`).join('')}</ol></section>`).join('')}${newRows.length ? `<section><h2><a href="/best/new">Newest LLMs</a></h2><ol>${newRows.slice(0, 3).map(m => `<li>${modelLink(m)} <small>${day(m.date, true)}</small></li>`).join('')}</ol></section>` : ''}<section><h2><a href="/value">Best value LLMs</a></h2><p>Score against price, and the models nothing cheaper can beat.</p></section></div>`,
 });
 
 // ---------- Value ----------
@@ -190,7 +193,7 @@ function versus(a, b) {
   const cell = (x, y) => (x == null ? '<td class="none">–</td>' : `<td>${y != null && x > y ? `<b>${x.toFixed(1)}</b>` : x.toFixed(1)}${bar(x)}</td>`);
   return table([['', 1], [esc(a.name)], [esc(b.name)]], [
     `<tr><th scope="row" class="left">Overall rank</th><td>${a.rank}</td><td>${b.rank}</td></tr>`,
-    ...rows.map(([t, x, y]) => `<tr><th scope="row" class="left">${t}</th>${cell(x, y)}${cell(y, x)}</tr>`),
+    ...rows.map(([t, x, y], i) => `<tr${i ? catAttr(Object.keys(data.categories)[i - 1]) : ''}><th scope="row" class="left">${t}</th>${cell(x, y)}${cell(y, x)}</tr>`),
     ...[['Released', m => day(m.date, true) || '–'], ['Weights', m => (m.open == null ? '–' : m.open ? 'Open' : 'Closed')], ['Price in', m => price(m.input)], ['Price out', m => price(m.output)], ['Context', m => (m.context ? num(m.context) : '–')]].map(([t, f]) => `<tr><th scope="row" class="left">${t}</th><td>${f(a)}</td><td>${f(b)}</td></tr>`),
   ]);
 }
@@ -229,7 +232,7 @@ for (const m of models) {
   const firsts = data.benchmarks.filter(b => m.results[b.id]?.[1] === 1);
   const facts = [['Overall rank', `${m.rank} of ${total}`], ['Likely range', m.range ? `${m.range[0]}–${m.range[1]}` : '–'], ['Score', m.score.toFixed(1)], ['Company', m.org ? orgLink(m.org) : '–'], ['Released', day(m.date) || '–'], ['Weights', m.open == null ? '–' : m.open ? 'Open' : 'Closed'], ['Price in', price(m.input)], ['Price out', price(m.output)], ['Context', m.context ? `${num(m.context)} tokens` : '–'], ['Epoch index (ECI)', m.eci?.toFixed(0) ?? '–'], ['Artificial Analysis Index', m.aa?.toFixed(0) ?? '–']];
   const chart = rankChart(m, esc, day);
-  const groups = Object.entries(data.categories).map(([id, t]) => [t, data.benchmarks.filter(b => b.category === id && m.results[b.id])]).filter(g => g[1].length);
+  const groups = Object.entries(data.categories).map(([id, t]) => [t, data.benchmarks.filter(b => b.category === id && m.results[b.id]), id]).filter(g => g[1].length);
   await page({
     path: `/models/${m.slug}`, title: `${m.name} benchmarks, ranking and price | ${NAME}`,
     description: `${m.name}${m.org ? ` by ${m.org}` : ''} ranks ${ordinal(m.rank)} of ${total} AI models.${strong ? ` Best at ${strong.c.name} (${ordinal(strong.r)}).` : ''}${m.input != null ? ` From ${price(m.input)} in and ${price(m.output)} out per million tokens.` : ''} See all ${m.n} benchmark results.`,
@@ -238,10 +241,10 @@ for (const m of models) {
     lead: `<b>${esc(m.name)}</b>${m.org ? ` by ${orgLink(m.org)}` : ''} ranks <b>${ordinal(m.rank)} of ${total}</b> AI models, with an overall score of ${m.score.toFixed(1)} from ${m.n} benchmarks.${strong ? ` It does best in ${strong.c.name} (${ordinal(strong.r)} of ${strong.n})` + (weak !== strong ? ` and worst in ${weak.c.name} (${ordinal(weak.r)} of ${weak.n}).` : '.') : ''}${m.frontier && m.score > 0 ? ' No cheaper model scores higher, so it\'s one of our <a href="/value">best-value picks</a>.' : ''}`,
     body: `<dl class="facts">${facts.map(([t, x]) => `<div><dt>${t}</dt><dd>${x}</dd></div>`).join('')}</dl>
 ${m.link ? `<p>${link('View on OpenRouter', m.link)}</p>` : ''}
-<h2>Scores by category</h2>${table([['Category', 1], ['Score'], ['Rank']], Object.entries(data.categories).filter(([id]) => m.cats[id] != null).map(([id, t]) => `<tr><th scope="row" class="left">${BEST.some(b => b[0] === id) ? `<a href="/best/${id}">${t}</a>` : t}</th>${scoreCell(m.cats[id])}<td>${m.catRank?.[id] ? `${m.catRank[id]} of ${v.category[id].length}` : '–'}</td></tr>`))}
+<h2>Scores by category</h2>${table([['Category', 1], ['Score'], ['Rank']], Object.entries(data.categories).filter(([id]) => m.cats[id] != null).map(([id, t]) => `<tr data-cat="${id}"><th scope="row" class="left">${BEST.some(b => b[0] === id) ? `<a href="/best/${id}">${t}</a>` : t}</th>${scoreCell(m.cats[id])}<td>${m.catRank?.[id] ? `${m.catRank[id]} of ${v.category[id].length}` : '–'}</td></tr>`))}
 <h2>Rank over time</h2>${chart ? `<figure>${chart}</figure>` : `<p class="muted">Rank tracking started on ${day(m.history[0]?.[0] || v.tracked)}. A chart appears here after a few days.</p>`}
 <h2>All ${m.n} benchmark results</h2>${firsts.length ? `<p>First place on ${list(firsts.map(b => esc(b.name)))}.</p>` : ''}
-<div class="groups">${groups.map(([t, bs]) => `<section><h3>${t}</h3><table><tbody>${bs.map(b => `<tr><th scope="row" class="left">${link(b.name, b.url)}</th><td>${result(b, m.results[b.id][0])}</td><td class="muted">${ordinal(m.results[b.id][1])} of ${b.models}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
+<div class="groups">${groups.map(([t, bs, id]) => `<section data-cat="${id}"><h3>${t}</h3><table><tbody>${bs.map(b => `<tr><th scope="row" class="left">${link(b.name, b.url)}</th><td>${result(b, m.results[b.id][0])}</td><td class="muted">${ordinal(m.results[b.id][1])} of ${b.models}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
 <h2>Ranked nearby</h2><ul class="cols">${near.map(x => `<li>${x.rank}. ${modelLink(x)} <small>${x.score.toFixed(1)}</small></li>`).join('')}</ul>
 <h2>Compare ${esc(m.name)}</h2><ul class="cols">${pairsOf(m).map(([a, b]) => { const o = a === m ? b : a; return `<li><a href="${pairPath(a, b)}">${esc(m.name)} vs ${esc(o.name)}</a></li>`; }).join('') || near.slice(0, 4).map(x => `<li><a href="/compare?m=${m.slug},${x.slug}" rel="nofollow">${esc(m.name)} vs ${esc(x.name)}</a></li>`).join('')}</ul>`,
   });
@@ -255,7 +258,7 @@ for (const [o, ms] of orgs) await page({
   description: `All ${ms.length} ranked ${o} models. The best is ${ms[0].name}, ${ordinal(ms[0].rank)} of ${total} AI models. Scores, prices and release dates, updated daily.`,
   h1: `${o} models ranked`, crumbs: [['Companies', '/companies'], [o, `/companies/${orgSlug(o)}`]], jsonld: [itemList(`${o} models`, ms)],
   lead: `${esc(o)} has ${ms.length} ranked models. The best is <b>${modelLink(ms[0])}</b>, ${ordinal(ms[0].rank)} of ${total} overall.`,
-  body: table([['Rank', 1], ['Model', 1], ['Score'], ['Coding'], ['Reasoning'], ['Price in'], ['Price out']], ms.map(m => `<tr><td class="left rank"><b>${m.rank}</b></td><th scope="row" class="left name">${modelLink(m)}${m.open ? '<span class="tag">open</span>' : ''}<small>${day(m.date, true)}</small></th>${scoreCell(m.score, true)}${scoreCell(m.cats.coding)}${scoreCell(m.cats.reasoning)}<td>${price(m.input)}</td><td>${price(m.output)}</td></tr>`)),
+  body: table([['Rank', 1], ['Model', 1], ['Score'], ['Coding'], ['Reasoning'], ['Price in'], ['Price out']], ms.map(m => `<tr><td class="left rank"><b${medal(m.rank)}>${m.rank}</b></td><th scope="row" class="left name">${modelLink(m)}${m.open ? '<span class="tag">open</span>' : ''}<small>${day(m.date, true)}</small></th>${scoreCell(m.score, true)}${scoreCell(m.cats.coding)}${scoreCell(m.cats.reasoning)}<td>${price(m.input)}</td><td>${price(m.output)}</td></tr>`)),
 });
 await page({
   path: '/companies', title: `AI companies ranked by their best LLM (${month}) | ${NAME}`,
@@ -268,7 +271,7 @@ await page({
   path: '/benchmarks', title: `LLM benchmarks: all ${data.benchmarks.length} explained and who leads | ${NAME}`,
   description: `The ${data.benchmarks.length} AI benchmarks behind the ranking, by category, with the leading model on each. Updated daily.`,
   h1: 'LLM benchmarks', crumbs: [['Benchmarks', '/benchmarks']], lead: `The ${data.benchmarks.length} benchmarks that make up the score, and which ranked model leads each one.`,
-  body: Object.entries(data.categories).map(([id, t]) => `<h2>${t}</h2>${table([['Benchmark', 1], ['Leader', 1], ['Result'], ['Models tested']], data.benchmarks.filter(b => b.category === id).map(b => { const m = models.filter(x => x.results[b.id]).sort((x, y) => x.results[b.id][1] - y.results[b.id][1] || x.rank - y.rank)[0]; return `<tr><th scope="row" class="left">${link(b.name, b.url)}</th><td class="left">${m ? modelLink(m) : '–'}</td><td>${m ? result(b, m.results[b.id][0]) : '–'}</td><td>${b.models}</td></tr>`; }))}`).join(''),
+  body: Object.entries(data.categories).map(([id, t]) => `<h2 data-cat="${id}">${t}</h2>${table([['Benchmark', 1], ['Leader', 1], ['Result'], ['Models tested']], data.benchmarks.filter(b => b.category === id).map(b => { const m = models.filter(x => x.results[b.id]).sort((x, y) => x.results[b.id][1] - y.results[b.id][1] || x.rank - y.rank)[0]; return `<tr><th scope="row" class="left">${link(b.name, b.url)}</th><td class="left">${m ? modelLink(m) : '–'}</td><td>${m ? result(b, m.results[b.id][0]) : '–'}</td><td>${b.models}</td></tr>`; }))}`).join(''),
 });
 
 // ---------- How it works, privacy, not found ----------
@@ -278,11 +281,11 @@ await page({
   path: '/how-it-works', title: `How the LLM ranking works | ${NAME}`, description: `How ${NAME} merges ${data.benchmarks.length} AI benchmarks into one score: where the data comes from, how tests of different difficulty are combined, and what the numbers mean.`,
   h1: 'How it works', crumbs: [['How it works', '/how-it-works']],
   body: `<h2>The score</h2>
-<p>Averaging benchmarks is unfair, because models take different tests. So each benchmark is given a difficulty and each model an ability, fitted together so a hard test counts as hard and missing results don't count against anyone. Benchmarks in a crowded category each count a little less. The best model is set to 100 and the middle of the list to 50. The score takes no account of who made a model.</p>
+<p>Averaging benchmarks is unfair, because models take different tests. So each benchmark is given a difficulty and each model an ability, fitted together so a hard test counts as hard and missing results don't count against anyone. Each of the ${Object.keys(data.categories).length} categories counts the same in total, so a category with many benchmarks doesn't outweigh one with few. The best model is set to 100 and the middle of the list to 50. The score takes no account of who made a model.</p>
 <ul>
 <li>Each model has one row, using its best result on each benchmark across reasoning-effort settings.</li>
 <li>The range beside a rank is where the model lands in 90% of 150 re-runs with benchmarks picked at random. When ranges overlap, treat the models as roughly tied.</li>
-<li>To be ranked, a model needs at least ${data.rules.minBenchmarks} benchmarks in ${data.rules.minCategories} categories. ${data.rules.notRanked} models had too few results.</li>
+<li>To be ranked, a model needs at least ${data.rules.minBenchmarks} benchmarks in ${data.rules.minCategories} categories.${data.rules.maxPerFamily ? ` Tests that one source runs together, such as LiveBench's or Arena's, count at most ${data.rules.maxPerFamily === 2 ? 'twice' : `${data.rules.maxPerFamily} times`}, so no model is ranked on one source alone.` : ''} ${data.rules.notRanked} models had too few results.</li>
 <li>Category scores are on the same scale, but use fewer results, so they're noisier.</li>
 <li>Two other combined indices, from Epoch (ECI) and Artificial Analysis (AA), are shown for comparison. They aren't part of the score, because they're built partly from benchmarks already counted here.</li>
 <li>Prices are OpenRouter's starting price in US dollars per million tokens. Long prompts can cost more.</li>

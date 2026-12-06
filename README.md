@@ -66,7 +66,7 @@ If PowerShell refuses to run `npm`, run the scripts directly: `node scripts/serv
 | Add an Arena board | Add a line to `ARENA` in `scripts/lib/sources.mjs` |
 | Add a source | Write a loader in `scripts/lib/sources.mjs` and list it in `SOURCES` |
 | Join one model listed under two names | Add a line to `ALIASES` in `scripts/lib/names.mjs` |
-| Change how many results a model needs | `MIN_BENCHMARKS` and `MIN_CATEGORIES` in `scripts/update.mjs` |
+| Change how many results a model needs | `MIN_BENCHMARKS`, `MIN_CATEGORIES` and `MAX_PER_FAMILY` in `scripts/update.mjs` |
 | Change page text or add a page | `scripts/build.mjs` |
 | Change the shared header, footer or meta tags | `scripts/lib/html.mjs` |
 | Change styles or browser scripts | `public/` |
@@ -90,6 +90,7 @@ After a change, run `npm test`, `npm run build` and `npm run check`. If the scor
 | [Epoch AI](https://epoch.ai/benchmarks) | 31 benchmarks, model names, release dates | Zip of CSVs, CC BY 4.0 (credit required) |
 | [Arena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) | Text, vision, documents, WebDev, agent | Hugging Face dataset API |
 | [LiveBench](https://livebench.ai) | 7 suites | CSV the site loads; the release date is read from its script |
+| [MathArena](https://matharena.ai) | New maths competitions and arXiv problems | Summary tables the site loads |
 | [OpenRouter](https://openrouter.ai) | Design Arena, prices, Artificial Analysis Index (comparison only) | Models API |
 
 ## Files
@@ -100,6 +101,7 @@ scripts/build.mjs           every page, the sitemap and the data files -> dist/
 scripts/check.mjs           checks the built site
 scripts/publish-check.mjs   after the daily push: is it live, tell search engines, report problems
 scripts/serve.mjs           local server
+worker.js                   starts the daily update at 05:30 UTC (the site itself is static files)
 scripts/lib/sources.mjs     what is fetched and from where
 scripts/lib/names.mjs       matches model names between sources
 scripts/lib/merge.mjs       joins the sources into one row per model
@@ -122,6 +124,10 @@ data/cache/                 last good copy of each source
    at once if that day's update is already live (GitHub sometimes skips a scheduled run). It tests, refreshes, builds and checks, then commits
    `data/` to `main`. If anything fails, nothing is published and an issue is opened.
 2. Cloudflare Workers Builds deploys every push to `main`: `npm run build`, then `npx wrangler deploy`.
+   GitHub starts scheduled jobs hours late, so `worker.js` also starts the job at 05:30 UTC. It needs two secrets on the
+   Worker (Settings, Variables and Secrets, type Secret): `GITHUB_REPO` (`owner/name`) and `GITHUB_TOKEN`, a fine-grained
+   token for this repository only with "Actions: read and write". Without them it does nothing and the GitHub schedule
+   carries on alone. Its runs show in the Worker's logs.
 3. The job waits for the new version to go live, then tells search engines through IndexNow.
 
 `wrangler.jsonc` serves `dist/` as static assets. The domain (llmleaders.win, with www redirecting to it) is attached

@@ -110,7 +110,7 @@ async function arena() {
       }
       if (!rows.length) throw new Error('no "overall" rows');
       benchmarks.push({
-        id: `arena:${config}`, name, category, unit, transform: 'linear', url: 'https://arena.ai/leaderboard',
+        id: `arena:${config}`, name, category, unit, transform: 'linear', url: 'https://arena.ai/leaderboard', family: 'arena',
         rows: rows.filter(r => Number.isFinite(r[column])).map(r => ({ model: r.model_name, score: r[column], license: r.license })),
       });
     } catch (e) { warnings.push(`${name}: ${e.message}`); }
@@ -138,12 +138,49 @@ async function livebench() {
   const data = parseCSV(await (await get(`${base}/data/${release}/table.csv`)).text());
   if (!data[0]?.model) throw new Error('unexpected table format');
   const benchmarks = Object.entries(LIVEBENCH).filter(([c]) => c in data[0]).map(([c, [name, category]]) => ({
-    id: `livebench:${c}`, name: `LiveBench: ${name}`, category, unit: '%', transform: 'logit', url: base,
+    id: `livebench:${c}`, name: `LiveBench: ${name}`, category, unit: '%', transform: 'logit', url: base, family: 'livebench',
     rows: data.map(r => ({ model: r.model, score: num(r[c]) })).filter(r => r.score != null).map(r => ({ ...r, score: r.score / 100 })),
   }));
   if (!benchmarks.length) throw new Error('no known LiveBench columns');
   const unknown = Object.keys(data[0]).filter(c => c !== 'model' && !LIVEBENCH[c]);
   return { asOf: release.replace(/(....)(..)(..)/, '$1-$2-$3'), benchmarks, warnings: unknown.length ? [`unused columns: ${unknown}`] : [] };
+}
+
+// ---------- MathArena (ETH Zurich and INSAIT) ----------
+// New competitions and recent arXiv papers, so models are unlikely to have seen the problems. Each summary
+// table is HTML inside JSON. Only measured results are used: cells marked data-predicted="yes" are
+// MathArena's own estimates for models that didn't take the test.
+
+const MATHARENA = [
+  ['overall--final_answer_comps', 'MathArena: Competitions'],
+  ['overall--arxivmath', 'MathArena: ArXivMath'],
+];
+
+const entities = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
+
+export function parseMathArena(html) {
+  const rows = [];
+  for (const tr of html.replace(/\s+/g, ' ').split('<tr class="model-row"').slice(1).map(s => s.split('</tr>')[0])) {
+    const name = tr.match(/class="model-link"[^>]*>([^<]*)/)?.[1].trim();
+    const cell = tr.match(/metric-bar-cell--accuracy[^>]*data-predicted="no"[^>]*>(.*?)<\/td>/)?.[1];
+    const acc = cell?.match(/<span>([\d.]+)%<\/span>/)?.[1];
+    if (name && acc != null) rows.push({ model: entities(name), score: num(acc) / 100 });
+  }
+  return rows;
+}
+
+async function matharena() {
+  const benchmarks = [], warnings = [];
+  for (const [id, name] of MATHARENA) {
+    try {
+      const { table } = await (await get(`https://matharena.ai/competition_tables/${id}`)).json();
+      const rows = parseMathArena(table || '');
+      if (!rows.length) throw new Error('no results in the table (site layout changed?)');
+      benchmarks.push({ id: `matharena:${id.split('--')[1]}`, name, category: 'math', unit: '%', transform: 'logit', url: 'https://matharena.ai', family: 'matharena', rows });
+    } catch (e) { warnings.push(`${name}: ${e.message}`); }
+  }
+  if (!benchmarks.length) throw new Error(warnings.join('; '));
+  return { asOf: null, benchmarks, warnings };
 }
 
 // ---------- OpenRouter (Artificial Analysis, Design Arena, prices) ----------
@@ -180,5 +217,6 @@ export const SOURCES = [
   { id: 'epoch', name: 'Epoch AI', url: 'https://epoch.ai/benchmarks', note: 'CC BY 4.0', load: epoch },
   { id: 'arena', name: 'Arena (LMArena)', url: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', note: 'official dataset', load: arena },
   { id: 'livebench', name: 'LiveBench', url: 'https://livebench.ai', note: 'read from the site', load: livebench },
+  { id: 'matharena', name: 'MathArena', url: 'https://matharena.ai', note: 'ETH Zurich and INSAIT', load: matharena },
   { id: 'openrouter', name: 'OpenRouter', url: 'https://openrouter.ai', note: 'Artificial Analysis, Design Arena, prices', load: openrouter },
 ];
