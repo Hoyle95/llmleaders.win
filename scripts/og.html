@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- The social preview image. public/og.png is a 1200×630 screenshot of this page (see README, Common changes).
+     No model names: sites cache the image for a long time, so it must not go out of date. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #0d0d0d; color: #fff; font-family: system-ui, sans-serif;
+    display: grid; grid-template-columns: 1fr 400px; gap: 50px; align-items: center; padding: 0 70px 0 80px; position: relative; }
+  body::before { content: ''; position: absolute; inset: auto 0 0 0; height: 6px; background: linear-gradient(90deg, #338ced, #9b86f5); }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .mark { flex: none; width: 76px; height: 76px; border-radius: 20px; background: #fff; display: grid; place-items: center; }
+  .mark svg { width: 62px; height: 62px; }
+  h1 { white-space: nowrap; font-size: 78px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  p { margin-top: 30px; font-size: 40px; line-height: 1.3; color: #c3c2b7; }
+  .cats { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 34px; font-size: 22px; color: #c3c2b7; }
+  .cats span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 9px; border-radius: 50%; background: var(--c); }
+  .url { margin-top: 30px; font-size: 28px; color: #86b6ef; }
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 14px; height: 440px;
+    background: radial-gradient(ellipse 70% 80% at 50% 100%, rgb(57 135 229 / .22), transparent 70%); border-bottom: 3px solid #2c2c2a; }
+  .podium div { display: grid; justify-items: center; align-content: start; padding-top: 26px; background: linear-gradient(#1f1f1e, #161615);
+    border: 1px solid #2c2c2a; border-bottom: 0; border-radius: 16px 16px 0 0; }
+  .podium b { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 800; color: #1a1a19;
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / .15); }
+  .podium i { display: block; width: 70%; height: 10px; margin-top: 26px; border-radius: 5px; background: linear-gradient(90deg, #338ced, #9b86f5); }
+  .podium i + i { width: 52%; margin-top: 14px; opacity: .55; }
+  .one { height: 100%; border-top: 6px solid #f4c542 !important; }
+  .two { height: 78%; border-top: 6px solid #d3d6dc !important; }
+  .three { height: 64%; border-top: 6px solid #e0a173 !important; }
+  .one b { background: #f4c542; } .two b { background: #d3d6dc; } .three b { background: #e0a173; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <span class="mark"><svg viewBox="0 0 16 16"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#338ced"/><stop offset="1" stop-color="#6a4ce2"/></linearGradient></defs><path fill="url(#g)" d="M2.5 9h3v4.5h-3zM6.5 3h3v10.5h-3zM10.5 6.5h3v7h-3z"/></svg></span>
+    <h1>LLM Leaders</h1>
+  </div>
+  <p>Every AI benchmark,<br>merged into one ranking.</p>
+  <div class="cats">
+    <span style="--c:#338ced">Coding</span><span style="--c:#e76624">Agents</span><span style="--c:#00a888">Reasoning</span><span style="--c:#d28e05">Maths</span><span style="--c:#e24d8b">Preference</span>
+  </div>
+  <div class="url">llmleaders.win · updated daily</div>
+</main>
+<div class="podium">
+  <div class="two"><b>2</b><i></i><i></i></div>
+  <div class="one"><b>1</b><i></i><i></i></div>
+  <div class="three"><b>3</b><i></i><i></i></div>
+</div>
+</body>
+</html>

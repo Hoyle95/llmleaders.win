@@ -70,6 +70,7 @@ If PowerShell refuses to run `npm`, run the scripts directly: `node scripts/serv
 | Change page text or add a page | `scripts/build.mjs` |
 | Change the shared header, footer or meta tags | `scripts/lib/html.mjs` |
 | Change styles or browser scripts | `public/` |
+| Change the social preview image | `scripts/og.html`, then save a 1200×630 screenshot of it as `public/og.png` |
 
 After a change, run `npm test`, `npm run build` and `npm run check`. If the scoring itself changes, raise `METHOD` in
 `scripts/lib/rank.mjs`, so old and new ranks are never compared, and update with `--force`.
