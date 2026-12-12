@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, fit, whoIsRanked } from '../scripts/lib/rank.mjs';
+import { prepare, fit, whoIsRanked, agreement, spearman } from '../scripts/lib/rank.mjs';
 import { parseCSV } from '../scripts/lib/util.mjs';
 
 const bench = (id, category, o) => ({ id, category, transform: 'linear', scores: new Map(Object.entries(o)) });
@@ -22,8 +22,16 @@ test('every category gets the same total weight', () => {
   const p = prepare([bench('x1', 'x', s), bench('x2', 'x', s), bench('x3', 'x', s), bench('x4', 'x', s), bench('y1', 'y', s)]);
   const total = c => p.filter(b => b.category === c).reduce((t, b) => t + b.w, 0);
   assert.ok(Math.abs(total('x') - total('y')) < 1e-9);
-  // Same overall total as before (sqrt(4) + sqrt(1)), so the pull towards the average doesn't change.
-  assert.ok(Math.abs(total('x') + total('y') - 3) < 1e-9);
+  // The average benchmark has weight 1, so the pull towards the average is counted in results.
+  assert.ok(Math.abs(total('x') + total('y') - 5) < 1e-9);
+});
+
+test('agreement: a benchmark in the same order as the others scores high, a reversed one low', () => {
+  const up = Object.fromEntries([...'abcdefgh'].map((k, i) => [k, i])), down = Object.fromEntries([...'abcdefgh'].map((k, i) => [k, -i]));
+  const a = agreement(prepare([bench('u1', 'x', up), bench('u2', 'x', up), bench('u3', 'y', up), bench('d', 'y', down)]));
+  assert.equal(a.get('u1'), 1);
+  assert.equal(a.get('d'), -1);
+  assert.equal(spearman([[1, 1], [2, 2], [3, 2], [4, 9]]) > 0.9, true);
 });
 
 test('no model is ranked on one source alone', () => {

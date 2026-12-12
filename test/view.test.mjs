@@ -26,6 +26,12 @@ test('movement uses the snapshot nearest a week ago, and only the same method', 
   assert.deepEqual(models[0].history.map(h => h[0]), ['2026-12-03', '2026-12-09']);
 });
 
+test('a new model at the top does not make the others look like they fell', () => {
+  const models = [model('new', 1, 100), model('a', 2, 90), model('c', 3, 80), model('b', 4, 70)];
+  buildView(data(models), [{ date: '2026-12-03', method: 2, ranks: { a: [1, 0], b: [2, 0], c: [3, 0], gone: [4, 0] } }]);
+  assert.deepEqual(models.map(m => m.move), [null, 0, 1, -1]);
+});
+
 test('category lists leave out models with too few results', () => {
   const v = buildView(data([model('a', 1, 100, 1, 1, { cats: { coding: 99 }, catN: { coding: 1 } }), model('b', 2, 90, 1, 1, { cats: { coding: 80 }, catN: { coding: 5 } })]), []);
   assert.deepEqual(v.category.coding.map(m => m.key), ['b']);

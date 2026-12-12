@@ -1,14 +1,15 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  // The Worker keeps its first name: the domain, secrets, cron and build link are attached to it.
+  // The Worker keeps its first name: the domain and build link are attached to it.
   "name": "llmrankings",
   "compatibility_date": "2026-10-01",
   // llmleaders.win is attached to the Worker in Cloudflare, not here.
   "workers_dev": false,
   "preview_urls": false,
-  // Static files are served first; worker.js only starts the daily update (and answers requests that match no file).
+  // Static files are served first; worker.js only answers requests that match no file.
   "main": "worker.js",
   "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page" },
-  "triggers": { "crons": ["30 5 * * *"] },
+  // No timer here: GitHub starts the daily update. The empty list removes the timer this Worker used to have.
+  "triggers": { "crons": [] },
   "observability": { "enabled": true }
 }

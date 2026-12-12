@@ -21,6 +21,7 @@ else {
     if (s.newest && Date.now() - Date.parse(s.newest) > 45 * 864e5) problems.push(`${s.name} has not listed a new model since ${s.newest}, so its data may be frozen.`);
     if (s.asOf && Date.now() - Date.parse(s.asOf) > 75 * 864e5) problems.push(`${s.name} has not published new data since ${s.asOf}.`);
   }
+  for (const t of data.todo || []) problems.push(`A source has something new: ${t}. Add it to scripts/lib/sources.mjs, or to the list of files left out.`);
   let live = '';
   for (let i = 0; i < 40 && live !== data.generated; i++) {
     live = await fetch(`${SITE}/version.txt`, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).catch(() => '');
@@ -30,7 +31,7 @@ else {
   else {
     const slugs = await read('slugs.json'), today = data.generated.slice(0, 10);
     const changed = data.models.filter(m => slugs[m.key].changed === today).map(m => `/models/${m.slug}`);
-    const urlList = ['/', '/best', '/best/coding', '/best/agents', '/best/reasoning', '/best/math', '/best/open-source', '/best/budget', '/best/new', '/value', ...changed].map(p => SITE + p);
+    const urlList = ['/', '/best', ...Object.keys(data.categories).filter(c => c !== 'preference').map(c => `/best/${c}`), '/best/open-source', '/best/budget', '/best/new', '/value', '/benchmarks', ...changed].map(p => SITE + p);
     const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }) }).catch(e => ({ status: e.message }));
     console.log(`Live. Told search engines about ${urlList.length} pages (${res.status}).`);
   }

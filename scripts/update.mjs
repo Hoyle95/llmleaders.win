@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SOURCES, CATEGORIES } from './lib/sources.mjs';
 import { merge } from './lib/merge.mjs';
-import { prepare, fit, categoryScores, rankRanges, whoIsRanked, METHOD } from './lib/rank.mjs';
+import { prepare, fit, categoryScores, rankRanges, whoIsRanked, agreement, spearman, heldOut, METHOD } from './lib/rank.mjs';
 import { problems } from './lib/guard.mjs';
 import { assignSlugs } from './lib/slugs.mjs';
 
@@ -23,7 +23,7 @@ async function loadSource(src) {
     const data = await src.load();
     // A source that lost one benchmark keeps the cached copy of it.
     for (const b of cached?.data.benchmarks || []) {
-      if (!data.benchmarks.some(x => x.id === b.id) && data.warnings.some(w => w.startsWith(`${b.name}:`))) data.benchmarks.push({ ...b, stale: true });
+      if (!data.benchmarks.some(x => x.id === b.id) && data.warnings.some(w => w.startsWith(`${b.key || b.name}:`))) data.benchmarks.push({ ...b, stale: true });
     }
     const fetched = new Date().toISOString();
     return { src, data, fetched, file, status: data.warnings.length ? 'partial' : 'ok', error: data.warnings.join('; ') };
@@ -43,8 +43,16 @@ if (loaded.every(l => l.status === 'stale' || l.status === 'failed')) {
 
 // ---------- Merge by model ----------
 
-const { models, benchmarks, skipped, eci, aa } = merge(Object.fromEntries(loaded.map(l => [l.src.id, l.data])), MIN_MODELS);
+const { models, benchmarks, skipped, eci, aa, vals } = merge(Object.fromEntries(loaded.map(l => [l.src.id, l.data])), MIN_MODELS);
 for (const s of skipped) console.log(`skipped  ${s}`);
+// Benchmarks that were read but are not scored, with the rule that left each out. Shown on the site.
+const leftOut = [
+  ...loaded.flatMap(l => (l.data?.retired || []).map(r => ({ name: r.name, why: r.why, source: l.src.id }))),
+  ...skipped.map(s => ({ name: s.slice(0, s.lastIndexOf(': ')), why: s.slice(s.lastIndexOf(': ') + 2) })),
+];
+// New benchmarks a source has added that nobody has set up yet: reported in the daily issue.
+const todo = loaded.flatMap(l => l.data?.todo || []);
+for (const t of todo) console.log(`to do    ${t}`);
 
 // ---------- Rank ----------
 
@@ -53,6 +61,7 @@ const { theta, par } = fit(prepared);
 const { count, eligible } = whoIsRanked(benchmarks, { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY });
 if (!eligible.length) throw new Error('No model has enough results to rank.');
 const ranges = rankRanges(prepared, eligible);
+const agree = agreement(prepared);
 
 // Shown so that the best model is 100 and the middle ranked model is 50.
 const sorted = eligible.map(k => theta.get(k)).sort((a, b) => b - a);
@@ -65,11 +74,13 @@ const rankIn = new Map(benchmarks.map(b => [b.id, [...b.scores.values()].sort((x
 const rows = eligible.sort((a, b) => theta.get(b) - theta.get(a)).map((k, i) => {
   const m = models.get(k);
   return {
-    key: k, rank: i + 1, range: ranges.get(k), name: m.name, org: m.org || null, date: m.date || null, open: m.open ?? null,
+    key: k, rank: i + 1, range: ranges.get(k), name: m.name, org: m.org || null, date: m.date || null, listed: m.dateListed || undefined, open: m.open ?? null,
     score: scale(theta.get(k)), n: count.get(k).n,
     catN: Object.fromEntries(Object.keys(CATEGORIES).map(c => [c, benchmarks.filter(b => b.category === c && b.scores.has(k)).length])),
     cats: Object.fromEntries(Object.entries(cats).filter(([, s]) => s.has(k)).map(([c, s]) => [c, scale(s.get(k))])),
-    eci: eci.get(k) ?? null, aa: aa.get(k) ?? null, input: m.input ?? null, output: m.output ?? null, context: m.context ?? null, link: m.link ?? null,
+    eci: eci.get(k) ?? null, aa: aa.get(k) ?? null, vals: vals.get(k) ?? null,
+    input: m.input ?? null, output: m.output ?? null, context: m.context ?? null, link: m.link ?? null,
+    maxOutput: m.maxOutput ?? null, cutoff: m.cutoff ?? null, retires: m.retires ?? null, reads: m.reads || [],
     results: Object.fromEntries(benchmarks.filter(b => b.scores.has(k)).map(b => {
       const s = b.scores.get(k);
       return [b.id, [s, rankIn.get(b.id).indexOf(s) + 1]];
@@ -81,7 +92,21 @@ const out = {
   generated: new Date().toISOString(), method: METHOD, categories: CATEGORIES,
   rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY, notRanked: count.size - eligible.length },
   sources: loaded.map(l => ({ id: l.src.id, name: l.src.name, url: l.src.url, note: l.src.note, status: l.status, asOf: l.data?.asOf || null, newest: l.data?.newest || null, fetched: l.fetched })),
-  benchmarks: benchmarks.map(b => ({ id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, family: b.family || null, models: b.scores.size, stale: b.stale })),
+  benchmarks: benchmarks.map(b => ({
+    id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, family: b.family || null, models: b.scores.size, stale: b.stale,
+    about: b.about || null, newest: b.newest || null, agreement: agree.get(b.id) ?? null, moved: b.moved || undefined,
+  })),
+  leftOut, todo,
+  // Other people's combined indices are never scored, so they make a fair outside check.
+  checks: {
+    ...Object.fromEntries([['eci', eci], ['aa', aa], ['vals', vals]].map(([id, ref]) => {
+      const p = eligible.filter(k => ref.has(k)).map(k => [theta.get(k), ref.get(k)]);
+      return [id, p.length > 5 ? { correlation: +spearman(p).toFixed(3), models: p.length } : null];
+    })),
+    // How often the scores pick the better of two models on results they were not shown.
+    hidden: +heldOut(benchmarks, eligible).pairs.toFixed(3),
+    results: benchmarks.reduce((s, b) => s + b.scores.size, 0),
+  },
   models: rows,
 };
 

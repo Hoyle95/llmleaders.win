@@ -10,8 +10,12 @@
 // Raise this when the scoring changes, so old and new ranks are never compared.
 // 2: the Artificial Analysis Index is no longer scored.
 // 3: every category counts the same in total; MathArena added; no model ranked on one test suite alone.
-export const METHOD = 3;
+// 4: benchmarks are chosen by rule, so many more are scored (Vals AI added); a "Professional work" category;
+//    a model counts only on the newest version of a test it has taken; weaker pull to the average.
+export const METHOD = 4;
 
+// LAMBDA: every model starts with this many average-weight results at the average, so a model with few results
+// can't top the list on a lucky handful. Chosen with `npm run validate`.
 const LAMBDA = 0.5, ROUNDS = 60;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 
@@ -22,25 +26,26 @@ export function transform(x, kind) {
 }
 
 // benchmarks: [{id, category, transform, scores: Map(modelKey -> raw)}]
-export function prepare(benchmarks) {
+// weights (for `npm run validate` only; the site uses 'category'):
+//   category  every category gets the same total weight, so one with many benchmarks can't outweigh one with few
+//   equal     every benchmark counts the same
+// Either way the average benchmark has weight 1.
+export function prepare(benchmarks, { weights = 'category' } = {}) {
   const perCat = {};
   for (const b of benchmarks) perCat[b.category] = (perCat[b.category] || 0) + 1;
-  // Every category gets the same total weight, so one with many benchmarks can't outweigh one with few.
-  // The total over all benchmarks is kept as it was under METHOD 2 (sum of sqrt(n)), so the pull
-  // towards the average for models with few results (LAMBDA) stays as strong as before.
-  const counts = Object.values(perCat), share = counts.reduce((s, n) => s + Math.sqrt(n), 0) / counts.length;
+  const share = benchmarks.length / Object.keys(perCat).length;
   return benchmarks.map(b => {
     const keys = [...b.scores.keys()], y = keys.map(k => transform(b.scores.get(k), b.transform));
     const m = mean(y), sd = Math.sqrt(mean(y.map(v => (v - m) ** 2))) || 1;
     return {
-      id: b.id, category: b.category, keys,
+      id: b.id, category: b.category, keys, mean: m, sd, transform: b.transform,
       y: y.map(v => Math.max(-3, Math.min(3, (v - m) / sd))),
-      w: share / perCat[b.category],
+      w: weights === 'equal' ? 1 : share / perCat[b.category],
     };
   });
 }
 
-export function fit(prepared) {
+export function fit(prepared, { lambda = LAMBDA } = {}) {
   const theta = new Map();
   for (const b of prepared) b.keys.forEach(k => theta.set(k, 0));
   const par = prepared.map(() => ({ a: 0, s: 1 }));
@@ -51,7 +56,7 @@ export function fit(prepared) {
       top.set(k, (top.get(k) || 0) + b.w * s * (b.y[i] - a));
       bot.set(k, (bot.get(k) || 0) + b.w * s * s);
     }));
-    for (const k of theta.keys()) theta.set(k, top.get(k) / (bot.get(k) + LAMBDA));
+    for (const k of theta.keys()) theta.set(k, top.get(k) / (bot.get(k) + lambda));
     const v = [...theta.values()], m = mean(v), sd = Math.sqrt(mean(v.map(x => (x - m) ** 2))) || 1;
     for (const [k, x] of theta) theta.set(k, (x - m) / sd);
     prepared.forEach((b, j) => {
@@ -109,4 +114,61 @@ export function rankRanges(prepared, eligible, n = 150) {
     v.sort((x, y) => x - y);
     return [k, v.length ? [v[Math.floor(v.length * 0.05)], v[Math.min(v.length - 1, Math.floor(v.length * 0.95))]] : null];
   }));
+}
+
+// Rank correlation of pairs [x, y], from -1 to 1. Ties share a rank.
+export function spearman(pairs) {
+  const ranks = v => {
+    const order = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]), out = [];
+    for (let i = 0; i < order.length;) {
+      let j = i;
+      while (j < order.length && order[j][0] === order[i][0]) j++;
+      for (let k = i; k < j; k++) out[order[k][1]] = (i + j - 1) / 2;
+      i = j;
+    }
+    return out;
+  };
+  const a = ranks(pairs.map(p => p[0])), b = ranks(pairs.map(p => p[1])), ma = mean(a), mb = mean(b);
+  let cov = 0, va = 0, vb = 0;
+  a.forEach((x, i) => { cov += (x - ma) * (b[i] - mb); va += (x - ma) ** 2; vb += (b[i] - mb) ** 2; });
+  return va && vb ? cov / Math.sqrt(va * vb) : 0;
+}
+
+// How closely each benchmark's order matches the ranking made from all the other benchmarks.
+// Shown on the site, never used in the scoring: a test that disagrees may be measuring something real.
+export function agreement(prepared) {
+  return new Map(prepared.map((b, j) => {
+    const { theta } = fit(prepared.filter((_, i) => i !== j));
+    const pairs = b.keys.map((k, i) => [theta.get(k), b.y[i]]).filter(p => p[0] !== undefined);
+    return [b.id, pairs.length >= 5 ? +spearman(pairs).toFixed(2) : null];
+  }));
+}
+
+// Does the scoring predict results it has not seen? Hides 15% of the ranked models' results, fits the rest and
+// predicts the hidden ones, five times over (fixed seed).
+//   error  how far the predictions are off, in standard deviations of a benchmark (lower is better)
+//   pairs  how often the model given the higher ability really did better on a hidden test
+// only(key, training benchmarks) limits which models are scored. Used by `npm run validate` and shown on the site.
+export function heldOut(benchmarks, eligible, opts = {}, only = () => true) {
+  const ranked = new Set(eligible);
+  let seed = 2026, se = 0, n = 0, right = 0, pairs = 0;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) % 2 ** 32; return seed / 2 ** 32; };
+  for (let split = 0; split < 5; split++) {
+    const hidden = benchmarks.map(() => []);
+    const train = benchmarks.map((b, j) => ({ ...b, scores: new Map([...b.scores].filter(([k, s]) => !(ranked.has(k) && rand() < 0.15 && hidden[j].push([k, s])))) }));
+    const prepared = prepare(train, opts), { theta, par } = fit(prepared, opts);
+    prepared.forEach((b, j) => {
+      const seen = hidden[j].filter(([k]) => theta.has(k) && only(k, train));
+      for (const [k, s] of seen) {
+        const y = Math.max(-3, Math.min(3, (transform(s, b.transform) - b.mean) / b.sd));
+        se += (y - par[j].a - par[j].s * theta.get(k)) ** 2; n++;
+      }
+      for (let x = 0; x < seen.length; x++) for (let z = x + 1; z < seen.length; z++) {
+        if (seen[x][1] === seen[z][1]) continue;
+        pairs++;
+        if ((seen[x][1] > seen[z][1]) === (theta.get(seen[x][0]) > theta.get(seen[z][0]))) right++;
+      }
+    });
+  }
+  return { error: Math.sqrt(se / n), pairs: right / pairs, n };
 }

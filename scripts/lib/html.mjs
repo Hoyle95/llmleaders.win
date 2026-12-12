@@ -22,7 +22,10 @@ export function result(b, s) {
 
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
-const NAV = [['/', 'Leaderboard'], ['/best', 'Best for…'], ['/value', 'Value'], ['/compare', 'Compare'], ['/how-it-works', 'How it works']];
+const NAV = [['/', 'Leaderboard'], ['/best', 'Best for…'], ['/value', 'Value'], ['/compare', 'Compare'], ['/benchmarks', 'Benchmarks'], ['/how-it-works', 'How it works']];
+
+// The logo: a podium with a spark over first place. public/favicon.svg and scripts/og.html use the same drawing.
+export const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c8dff"/><stop offset=".55" stop-color="#9b86f5"/><stop offset="1" stop-color="#ec6fb0"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#logo)"/><rect x="5.800" y="18" width="5.600" height="8.500" rx="1.200" fill="#fff" fill-opacity=".74"/><rect x="13.200" y="12.500" width="5.600" height="14" rx="1.200" fill="#fff"/><rect x="20.600" y="20.500" width="5.600" height="6" rx="1.200" fill="#fff" fill-opacity=".52"/><path fill="#fff" d="M16 3.300l1.050 2.450 2.450 1.050-2.450 1.050L16 10.300l-1.050-2.450-2.450-1.050 2.450-1.050z"/></svg>`;
 
 // page: { path, title, description, h1, lead, body, crumbs: [[name, path]], jsonld: [], scripts: [], noindex }
 export function layout(page, ctx) {
@@ -53,13 +56,11 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="LLM Leaders: AI benchmarks merged into one ranking">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a0b10">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="${ctx.asset('/css/style.css')}">
-<script src="${ctx.asset('/js/theme.js')}"></script>
 ${(page.scripts || []).map(s => `<script src="${ctx.asset(s)}" defer></script>`).join('\n')}
 ${data.map(ld).join('\n')}
 </head>
@@ -67,9 +68,9 @@ ${data.map(ld).join('\n')}
 <svg class="defs" aria-hidden="true" width="0" height="0"><defs><linearGradient id="lead" gradientUnits="userSpaceOnUse" x1="0" x2="100%" y1="0" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 9h3v4.500h-3zM6.500 3h3v10.500h-3zM10.500 6.500h3v7h-3z"/></svg>${NAME}</a>
+<a class="brand" href="/">${LOGO}<span>LLM <i>Leaders</i></span></a>
 <nav aria-label="Main">${NAV.map(([p, t]) => `<a href="${p}"${p === page.path || (p !== '/' && page.path.startsWith(p + '/')) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<div class="tools"><button id="theme" type="button" aria-describedby="theme-note" hidden><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button><span id="theme-note">Saves your choice on this device</span>
+<div class="tools"><span class="fresh"><i></i>Updated ${day(ctx.data.generated, true)}</span>
 <a class="repo" href="https://github.com/Hoyle95/llmleaders.win" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
 </div></header>
 <main id="main" class="wrap">
@@ -79,7 +80,7 @@ ${page.lead ? `<p class="lead">${page.lead}</p>` : ''}
 ${page.body}
 </main>
 <footer><div class="wrap">
-<p>Updated ${day(ctx.data.generated)}. Data from <a href="https://epoch.ai/benchmarks" rel="noopener">Epoch AI</a> and <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" rel="noopener">Arena</a> (both <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, rescaled and merged here), <a href="https://livebench.ai" rel="noopener">LiveBench</a>, <a href="https://matharena.ai" rel="noopener">MathArena</a>, <a href="https://artificialanalysis.ai" rel="noopener">Artificial Analysis</a>, <a href="https://www.designarena.ai" rel="noopener">Design Arena</a> and <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>. Not affiliated with any of them.</p>
+<p>Updated ${day(ctx.data.generated)}. Data from <a href="https://epoch.ai/benchmarks" rel="noopener">Epoch AI</a> and <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" rel="noopener">Arena</a> (both <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, rescaled and merged here), <a href="https://www.vals.ai/benchmarks" rel="noopener">Vals AI</a>, <a href="https://livebench.ai" rel="noopener">LiveBench</a>, <a href="https://matharena.ai" rel="noopener">MathArena</a>, <a href="https://artificialanalysis.ai" rel="noopener">Artificial Analysis</a>, <a href="https://www.designarena.ai" rel="noopener">Design Arena</a> and <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>. Not affiliated with any of them.</p>
 <p>${ctx.hasNew ? '<a href="/best/new">New models</a> · ' : ''}<a href="/companies">Companies</a> · <a href="/benchmarks">Benchmarks</a> · <a href="/how-it-works">How it works</a> · <a href="/how-it-works#download">Download</a> · <a href="https://github.com/Hoyle95/llmleaders.win" rel="noopener">Source code</a> · <a href="/privacy">Privacy policy</a></p>${ctx.credit ? `
 <p>Made by ${link(ctx.credit.name, ctx.credit.url)}</p>` : ''}
 </div></footer>

@@ -1,11 +1,12 @@
 // Facts the pages need, worked out from the saved data.
 
 export const CATS = {
-  coding: { name: 'coding', title: 'Coding', min: 3 },
-  agents: { name: 'agents', title: 'Agents & work', min: 2 },
-  reasoning: { name: 'reasoning', title: 'Reasoning', min: 3 },
-  math: { name: 'maths', title: 'Maths', min: 2 },
-  preference: { name: 'human preference', title: 'Human preference', min: 2 },
+  coding: { name: 'coding', title: 'Coding', min: 3, about: 'Writing, fixing and speeding up software.' },
+  agents: { name: 'agents', title: 'Agents', min: 2, about: 'Long jobs done alone: using a computer, researching, running a business, playing games.' },
+  work: { name: 'professional work', title: 'Professional work', short: 'Work', min: 3, about: 'The work of lawyers, accountants, analysts, doctors and office staff.' },
+  reasoning: { name: 'reasoning', title: 'Reasoning', min: 3, about: 'Science questions, logic, puzzles, facts and common sense.' },
+  math: { name: 'maths', title: 'Maths', min: 2, about: 'From competition problems to research mathematics and formal proofs.' },
+  preference: { name: 'human preference', title: 'Human preference', min: 2, about: 'Which answer people prefer when they compare two without knowing which model wrote them.' },
 };
 
 // Typical use reads about three times as much as it writes.
@@ -36,9 +37,14 @@ export function buildView(data, history) {
   const today = data.generated.slice(0, 10), ms = d => Date.parse(d);
   const past = same.filter(h => h.date < today);
   const base = past.length ? past.reduce((a, b) => (Math.abs(ms(today) - ms(b.date) - 7 * 864e5) < Math.abs(ms(today) - ms(a.date) - 7 * 864e5) ? b : a)) : null;
+  // Places are counted among the models ranked on both days, so a model doesn't "fall" only because new
+  // models were added above it.
+  const both = base ? models.filter(m => base.ranks[m.key]) : [];
+  const order = by => new Map([...both].sort((a, b) => by(a) - by(b)).map((m, i) => [m.key, i]));
+  const then = order(m => base.ranks[m.key][0]), now = order(m => m.rank);
   for (const m of models) {
     const old = base?.ranks[m.key];
-    m.move = old ? old[0] - m.rank : null;
+    m.move = old ? then.get(m.key) - now.get(m.key) : null;
     m.added = !!base && !old;
     m.history = same.filter(h => h.ranks[m.key]).map(h => [h.date, h.ranks[m.key][0]]);
   }

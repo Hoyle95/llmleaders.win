@@ -93,3 +93,37 @@ test('a vision model Epoch groups with the text model keeps its own price and li
   assert.equal(text.input, 0.36);
   assert.equal(text.context, 32768);
 });
+
+test('a model counts only on the newest version of a test it has taken', () => {
+  const v = (id, order, rows) => ({ ...bench(id, rows), series: ['test', order] });
+  const { benchmarks, skipped } = merge({
+    a: { benchmarks: [v('old', 1, { 'Model A': 0.9, 'Model B': 0.8, 'Model C': 0.7 }), bench('other', { 'Model A': 1 })] },
+    b: { benchmarks: [v('new', 2, { 'Model A': 0.5, 'Model B': 0.4 }), v('oldest', 0.5, { 'Model A': 1, 'Model B': 1 })] },
+  }, 1);
+  const by = Object.fromEntries(benchmarks.map(b => [b.id, [...b.scores.keys()]]));
+  assert.deepEqual(by.new, ['modela', 'modelb']);
+  assert.deepEqual(by.old, ['modelc']);
+  assert.deepEqual(by.other, ['modela']);
+  // Nobody is left on the oldest version, so it is not scored.
+  assert.equal(by.oldest, undefined);
+  assert.match(skipped[0], /^oldest: only 0 models that are not counted on a newer version or another run of it \(2 are\)/);
+});
+
+test('OpenRouter fills in a missing date and whether the weights are open, but never overrides', () => {
+  const { models } = merge({
+    epoch: { models: [{ name: 'Known Model', org: 'Lab', date: '2026-01-01', access: 'API access', versions: [] }], benchmarks: [] },
+    openrouter: {
+      info: [{ model: 'Known Model', url: 'https://openrouter.ai/k', created: '2026-03-03', open: true, reads: ['image'], maxOutput: 64000 },
+        { model: 'Other Model', url: 'https://openrouter.ai/o', created: '2026-05-05', open: true }],
+      benchmarks: [],
+    },
+  }, 1);
+  const known = [...models.values()].find(m => m.name === 'Known Model'), other = [...models.values()].find(m => m.name === 'Other Model');
+  assert.equal(known.date, '2026-01-01');
+  assert.equal(known.open, false);
+  assert.deepEqual(known.reads, ['image']);
+  assert.equal(known.maxOutput, 64000);
+  assert.equal(other.date, '2026-05-05');
+  assert.equal(other.dateListed, true);
+  assert.equal(other.open, true);
+});
