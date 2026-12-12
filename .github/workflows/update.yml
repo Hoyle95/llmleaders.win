@@ -1,15 +1,15 @@
 name: Update leaderboard data
 on:
-  # GitHub sometimes starts scheduled jobs late or not at all, so there are two backups.
-  # They stop at once if today's update is already live.
+  # The scores are refreshed every morning, from 05:00 UTC. GitHub starts scheduled jobs late, by anything
+  # from minutes to many hours, and sometimes not at all. So this looks every hour, and the first look
+  # after 05:00 UTC does the update. Every other look stops after a few seconds.
   schedule:
-    - cron: "23 5 * * *"
-    - cron: "41 8 * * *"
-    - cron: "17 13 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
   issues: write
+  actions: read
 concurrency: update-data
 jobs:
   update:
@@ -17,17 +17,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Is today's update already live?
+      - name: Is this morning's update still to do?
         id: due
         if: github.event_name == 'schedule'
-        run: |
-          saved=$(node -p "require('./data/leaderboard.json').generated")
-          live=$(curl -fsS --max-time 20 https://llmleaders.win/version.txt || true)
-          echo "saved $saved, live $live"
-          if [ "${saved%%T*}" = "$(date -u +%F)" ] && [ "$saved" = "$live" ]; then
-            echo "Nothing to do."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/due.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         if: steps.due.outputs.skip != 'true'
         with:
