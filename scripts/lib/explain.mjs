@@ -11,7 +11,10 @@ const pct = x => `${Math.round(x * 100)}%`;
 export function howItWorks({ data, models, openRows, modelLink }) {
   const benchmarks = data.benchmarks, nB = benchmarks.length, nM = models.length, rules = data.rules, checks = data.checks || {};
   const cats = Object.entries(data.categories).map(([id, title]) => ({ id, title, n: benchmarks.filter(b => b.category === id).length, ...CATS[id] }));
-  const most = [...cats].sort((a, b) => b.n - a.n)[0], fewest = [...cats].sort((a, b) => a.n - b.n)[0];
+  // Categories shown beside the score but not counted in it (human preference).
+  const shown = new Set(rules.shownOnly || []), counted = cats.filter(c => !shown.has(c.id)), aside = cats.filter(c => shown.has(c.id));
+  const nScored = counted.reduce((s, c) => s + c.n, 0);
+  const most = [...counted].sort((a, b) => b.n - a.n)[0], fewest = [...counted].sort((a, b) => a.n - b.n)[0];
   const results = checks.results || benchmarks.reduce((s, b) => s + b.models, 0);
   const state = s => ({ ok: '', partial: ' Some of it could not be read today.', stale: ` Could not be reached today, so the copy from ${day(s.fetched)} is used.`, failed: ' Could not be reached.' })[s.status];
   const about = {
@@ -27,7 +30,7 @@ export function howItWorks({ data, models, openRows, modelLink }) {
   const body = `<ol class="flow" aria-label="The steps, in short">
 <li><b>${data.sources.length} sources</b><small>publish test results</small></li>
 <li><b>One row per model</b><small>names are matched up</small></li>
-<li><b>${nB} benchmarks</b><small>chosen by fixed rules</small></li>
+<li><b>${nScored} benchmarks</b><small>chosen by fixed rules</small></li>
 <li><b>One score</b><small>hard tests count as hard</small></li>
 <li><b>${nM} models ranked</b><small>updated every day</small></li>
 </ol>
@@ -63,7 +66,8 @@ export function howItWorks({ data, models, openRows, modelLink }) {
 <p>It starts from a guess. It improves the models' abilities using the tests, then improves the tests' numbers using the models, and goes round 60 times, by which point nothing changes any more. A missing result is left out. It never counts as a zero.</p>
 <p>A useful side effect: a test that puts models in a jumbled order compared with all the others ends up with a low “separates” number, so it has little pull on the score. A test that agrees with the rest has more.</p></li>
 <li><h3>Give each kind of skill the same say</h3>
-<p>Benchmarks are sorted into ${cats.length} categories: ${list(cats.map(c => `${esc(c.title.toLowerCase())} (${c.n})`))}. There are ${most.n} ${esc(most.name)} benchmarks and only ${fewest.n} for ${esc(fewest.name)}. If every benchmark counted the same, this would mostly be a ${esc(most.name)} ranking. So each category gets the same total weight, shared equally among its benchmarks.</p></li>
+<p>Benchmarks are sorted into ${cats.length} categories: ${list(cats.map(c => `${esc(c.title.toLowerCase())} (${c.n})`))}. There are ${most.n} ${esc(most.name)} benchmarks and only ${fewest.n} for ${esc(fewest.name)}. If every benchmark counted the same, this would mostly be a ${esc(most.name)} ranking. So each ${aside.length ? 'category that tests what a model can do' : 'category'} gets the same total weight, shared equally among its benchmarks.</p>${aside.length ? `
+<p id="preference"><b>${esc(list(aside.map(c => c.title)))} is shown, but not counted.</b> Its ${aside.reduce((s, c) => s + c.n, 0)} benchmarks are votes: people see two answers without knowing which model wrote which, and pick the one they like. That measures something real, but what people like is not always what is right, so the overall score is about tested ability first and leaves the votes out. Every model's preference score is still shown beside it, and “Make your own ranking” on the <a href="/">home page</a> lets you count it as much as you like.</p>` : ''}</li>
 <li><h3>Be careful with models that have few results</h3>
 <p>A model with four results might just have been lucky in which four. So every model is treated as if it also had half of one extra result, exactly at the average. For a model with fifty results this changes nothing you could see. For a model with four it pulls the score a little towards the middle, until more results arrive.</p></li>
 <li><h3>Turn ability into a score</h3>
@@ -80,10 +84,10 @@ export function howItWorks({ data, models, openRows, modelLink }) {
 <li><b>Counted once.</b> When a test has a newer version, a model counts only on the newest version it has taken. The same goes for one test run by two sources.</li>
 <li><b>Enough models.</b> At least 8 models have a result.</li>
 </ul>
-<p>Today ${nB} benchmarks pass. The <a href="/benchmarks">benchmarks page</a> says what each one measures and who leads it, and lists <a href="/benchmarks#left-out">those left out and why</a>.</p>
+<p>Today ${nB} benchmarks pass${aside.length ? `, and ${nScored} of them count in the score (<a href="#preference">all but ${esc(list(aside.map(c => c.name)))}</a>)` : ''}. The <a href="/benchmarks">benchmarks page</a> says what each one measures and who leads it, and lists <a href="/benchmarks#left-out">those left out and why</a>.</p>
 
 <h2 id="ranked">Who gets ranked</h2>
-<p>A model needs results on at least ${rules.minBenchmarks} benchmarks, in at least ${rules.minCategories} categories. Tests that one source runs as a set, such as LiveBench's, Arena's, MathArena's or Vals AI's, count at most ${times(rules.maxPerFamily)} towards those ${rules.minBenchmarks}, so no model is ranked on one set of tests alone. Epoch AI gathers many separate benchmarks from different testers, so its results can be enough by themselves.</p>
+<p>A model needs results on at least ${rules.minBenchmarks} benchmarks, in at least ${rules.minCategories} categories.${aside.length ? ` Only benchmarks that count in the score count here, so ${esc(list(aside.map(c => c.name)))} votes alone can't get a model ranked.` : ''} Tests that one source runs as a set, such as LiveBench's, Arena's, MathArena's or Vals AI's, count at most ${times(rules.maxPerFamily)} towards those ${rules.minBenchmarks}, so no model is ranked on one set of tests alone. Epoch AI gathers many separate benchmarks from different testers, so its results can be enough by themselves.</p>
 <p>${nM} models are ranked. Another ${rules.notRanked} have some results, but too few to rank fairly.</p>
 
 <h2 id="range">How sure is a rank?</h2>
@@ -116,7 +120,7 @@ ${checks.hidden ? `<li><b>Predicting hidden results.</b> We hide some of the res
 <li><b>New models, at first.</b> A model released last week has few results. Its rank will be uncertain, and may move a lot in its first month.</li>
 <li><b>How the model was set up.</b> The same model can score differently depending on how long it is allowed to think and which tools it is given. We take the best published result, which favours models that have been tested in many ways.</li>
 <li><b>Leaked tests.</b> Models learn from text on the internet, and old test questions end up there. A model may have seen the answers. This is why old tests are dropped, and why several sources use new or private questions.</li>
-<li><b>What people like is not always what is right.</b> The human preference category counts votes. A confident, friendly wrong answer can win a vote.</li>
+<li><b>What people like is not always what is right.</b> The human preference category counts votes. A confident, friendly wrong answer can win a vote.${aside.length ? ' That is why it is <a href="#preference">shown beside the score and not counted in it</a>.' : ''}</li>
 </ul>
 
 <h2 id="fair">Is it fair? Who made this?</h2>
@@ -147,7 +151,7 @@ ${checks.hidden ? `<li><b>Predicting hidden results.</b> We hide some of the res
 <h3>Which LLM is the best right now?</h3><p>${modelLink(models[0])} has the highest overall score as of ${day(data.generated)}${models[0].range && models[1]?.range && models[1].range[0] <= models[0].range[1] ? `, though its range overlaps with ${modelLink(models[1])}, so the two are close to tied` : ''}. The best choice depends on the job: see <a href="/best">the best LLM for every task</a>.</p>
 ${openRows.length ? `<h3>What is the best open-weight LLM?</h3><p>${modelLink(openRows[0])}, ranked ${ordinal(openRows[0].rank)} overall. See <a href="/best/open-source">all open-weight models</a>.</p>` : ''}
 <h3>How often is it updated?</h3><p>Every morning. From 05:00 UTC (5 in the morning in London in winter, 6 in summer) a program fetches the newest results, works out the ranking again and publishes it, usually within an hour or two. The date at the top of every page shows the last update. Some sources publish less often than that, and if the new ranking fails its checks, yesterday's stays up until someone has looked.</p>
-<h3>Why does the order differ from other leaderboards?</h3><p>Most leaderboards run one test or collect one kind of vote. This one combines ${nB} of them, and allows for how hard each is.</p>
+<h3>Why does the order differ from other leaderboards?</h3><p>Most leaderboards run one test or collect one kind of vote. This one combines ${nScored} of them, and allows for how hard each is.</p>
 <h3>Why isn't a model I know in the list?</h3><p>It probably has too few independent results yet: a model needs ${rules.minBenchmarks} benchmarks in ${rules.minCategories} categories. New models usually appear within days of release, once testers have run them. Models that only their maker has tested are never ranked.</p>
 <h3>Why did a model's rank change when it has no new results?</h3><p>Ranks are places in a queue. When a new model arrives above it, everything below moves down one. A new benchmark can also change how hard the old ones look. The up and down arrows on the home page ignore models that are new to the list.</p>
 <h3>Do you test the models yourselves?</h3><p>No. Every result comes from one of the sources above. This site only does the joining up.</p>
@@ -168,8 +172,8 @@ ${openRows.length ? `<h3>What is the best open-weight LLM?</h3><p>${modelLink(op
 </dl>`;
 
   return {
-    description: `How ${NAME} merges ${nB} AI benchmarks into one score, explained in plain words: what a benchmark is, why averages mislead, how hard tests are allowed for, and what the numbers can and can't tell you.`,
-    lead: `The short version: we collect the results of ${nB} tests of AI models from ${data.sources.length} places, work out how hard each test is, and give every model one score. The long version is below. It is written for the curious, and needs no maths.`,
+    description: `How ${NAME} merges ${nScored} AI benchmarks into one score, explained in plain words: what a benchmark is, why averages mislead, how hard tests are allowed for, and what the numbers can and can't tell you.`,
+    lead: `The short version: we collect the results of ${nScored} tests of AI models from ${data.sources.length} places, work out how hard each test is, and give every model one score. The long version is below. It is written for the curious, and needs no maths.`,
     body,
   };
 }

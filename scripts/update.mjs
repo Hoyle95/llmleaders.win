@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SOURCES, CATEGORIES } from './lib/sources.mjs';
 import { merge } from './lib/merge.mjs';
-import { prepare, fit, categoryScores, rankRanges, whoIsRanked, agreement, spearman, heldOut, METHOD } from './lib/rank.mjs';
+import { prepare, fit, categoryScores, rankRanges, whoIsRanked, agreement, spearman, heldOut, METHOD, SHOWN_ONLY } from './lib/rank.mjs';
 import { problems } from './lib/guard.mjs';
 import { assignSlugs } from './lib/slugs.mjs';
 
@@ -90,7 +90,7 @@ const rows = eligible.sort((a, b) => theta.get(b) - theta.get(a)).map((k, i) => 
 
 const out = {
   generated: new Date().toISOString(), method: METHOD, categories: CATEGORIES,
-  rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY, notRanked: count.size - eligible.length },
+  rules: { minBenchmarks: MIN_BENCHMARKS, minCategories: MIN_CATEGORIES, maxPerFamily: MAX_PER_FAMILY, notRanked: count.size - eligible.length, shownOnly: [...SHOWN_ONLY] },
   sources: loaded.map(l => ({ id: l.src.id, name: l.src.name, url: l.src.url, note: l.src.note, status: l.status, asOf: l.data?.asOf || null, newest: l.data?.newest || null, fetched: l.fetched })),
   benchmarks: benchmarks.map(b => ({
     id: b.id, name: b.name, category: b.category, unit: b.unit, url: b.url, source: b.source, family: b.family || null, models: b.scores.size, stale: b.stale,
@@ -136,4 +136,4 @@ await writeFile(OUT, JSON.stringify(out));
 await writeFile(SLUGS, JSON.stringify(slugs, null, 1));
 await writeFile(PAIRS, JSON.stringify([...pairs].sort(), null, 1));
 await writeFile(path.join(HISTORY, `${today}.json`), JSON.stringify({ date: today, method: METHOD, ranks: Object.fromEntries(rows.map(m => [m.key, [m.rank, m.score]])) }));
-console.log(`Ranked ${rows.length} models on ${benchmarks.length} benchmarks (${out.rules.notRanked} had too few results).`);
+console.log(`Ranked ${rows.length} models on ${benchmarks.filter(b => !SHOWN_ONLY.has(b.category)).length} benchmarks, with ${benchmarks.filter(b => SHOWN_ONLY.has(b.category)).length} more shown but not counted (${out.rules.notRanked} had too few results).`);

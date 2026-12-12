@@ -106,17 +106,20 @@ const homeRow = m => `<tr data-s="${m.slug}"><td class="left rank c-rank"><b${me
 const newest = v.recent(30).slice(0, 6);
 const orgOptions = [...v.companies].sort((a, b) => a[0].localeCompare(b[0])).map(([o, ms]) => `<option value="${esc(o)}">${esc(o)} (${ms.length})</option>`).join('');
 const weightIds = Object.keys(CATS);
+// Categories shown beside the score but not counted in it (human preference), and the benchmarks that do count.
+const shownOnly = new Set(data.rules.shownOnly || []), nScored = data.benchmarks.filter(b => !shownOnly.has(b.category)).length;
+const shownNames = list([...shownOnly].map(c => CATS[c]?.name || c));
 
 await page({
   path: '/', title: `LLM Leaderboard ${month}: every AI model ranked | ${NAME}`,
-  description: `${models[0].name} leads, ahead of ${models[1].name} and ${models[2].name}. ${total} AI models ranked on ${data.benchmarks.length} benchmarks merged into one score. Updated daily.`,
+  description: `${models[0].name} leads, ahead of ${models[1].name} and ${models[2].name}. ${total} AI models ranked on ${nScored} benchmarks merged into one score. Updated daily.`,
   h1: 'LLM leaderboard',
-  lead: `${total} AI models ranked in one list, from ${data.benchmarks.length} benchmarks. <b>${modelLink(models[0])}</b> currently leads, ahead of ${modelLink(models[1])} and ${modelLink(models[2])}. Updated ${day(data.generated)}.`,
+  lead: `${total} AI models ranked in one list, from ${nScored} benchmarks. <b>${modelLink(models[0])}</b> currently leads, ahead of ${modelLink(models[1])} and ${modelLink(models[2])}. Updated ${day(data.generated)}.`,
   scripts: ['/js/home.js'],
   jsonld: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: 'LLM Leaders leaderboard', url: `${SITE}/` },
     itemList('LLM leaderboard', models),
-    { '@context': 'https://schema.org', '@type': 'Dataset', name: 'LLM Leaders merged AI model ranking', description: `Overall and category scores for ${total} large language models, merged from ${data.benchmarks.length} public benchmarks and refreshed daily.`, url: `${SITE}/`, keywords: ['LLM leaderboard', 'AI benchmarks', 'large language models'], license: 'https://creativecommons.org/licenses/by/4.0/', dateModified: data.generated, isAccessibleForFree: true, creator: { '@type': 'Organization', name: NAME, url: `${SITE}/` }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/llm-leaders.csv` }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/data/llm-leaders.json` }] },
+    { '@context': 'https://schema.org', '@type': 'Dataset', name: 'LLM Leaders merged AI model ranking', description: `Overall and category scores for ${total} large language models, merged from ${nScored} public benchmarks and refreshed daily.`, url: `${SITE}/`, keywords: ['LLM leaderboard', 'AI benchmarks', 'large language models'], license: 'https://creativecommons.org/licenses/by/4.0/', dateModified: data.generated, isAccessibleForFree: true, creator: { '@type': 'Organization', name: NAME, url: `${SITE}/` }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/llm-leaders.csv` }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/data/llm-leaders.json` }] },
   ],
   body: `${podium}<ul class="picks">${picks.map(([t, m, href, cat, id]) => `<li${catAttr(cat)}>${emoji(id)}<a href="${href}">${esc(t)}</a><b>${modelLink(m)}</b><small>${esc(m.org || '')}</small></li>`).join('')}</ul>
 <section class="news">${newest.length ? `<div><h2>New models</h2><ul>${newest.map(m => `<li>${modelLink(m)} <small>${day(m.date, true)} · ranked ${ordinal(m.rank)}</small></li>`).join('')}</ul><p><a href="/best/new">All new models</a></p></div>` : ''}
@@ -129,15 +132,15 @@ await page({
 <label>Released <select id="age"><option value="">Any time</option><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select></label>
 <label class="narrow">Show <select id="show">${COLS.map(([id, t]) => `<option value="${id}"${id === 'score' ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
 <details id="weights"><summary>Make your own ranking</summary>
-<p>Choose what matters to you. The list re-ranks as you move the sliders. Where a model has no score in a category, its overall score is used, but a model needs results in at least one chosen category to be listed.</p>
-<div class="sliders">${weightIds.map(id => `<label>${CATS[id].title} <output>1</output><input type="range" data-w="${id}" min="0" max="5" step="1" value="1"></label>`).join('')}<label>Low price <output>0</output><input type="range" data-w="price" min="0" max="5" step="1" value="0"></label></div>
+<p>Choose what matters to you. The list re-ranks as you move the sliders. ${shownOnly.size ? `The standard ranking gives every kind of tested skill the same say and leaves ${shownNames} at 0; move its slider up to count what people prefer as well. ` : ''}Where a model has no score in a category, its overall score is used, but a model needs results in at least one chosen category to be listed.</p>
+<div class="sliders">${weightIds.map(id => `<label>${CATS[id].title} <output>${shownOnly.has(id) ? 0 : 1}</output><input type="range" data-w="${id}" min="0" max="5" step="1" value="${shownOnly.has(id) ? 0 : 1}"></label>`).join('')}<label>Low price <output>0</output><input type="range" data-w="price" min="0" max="5" step="1" value="0"></label></div>
 <button type="button" id="reset">Back to the standard ranking</button></details>
 </form>
 <p id="count" class="muted" aria-live="polite"></p>
 <div class="table" id="board" data-show="score"><table><thead><tr><th scope="col" class="left c-rank" data-k="rank" aria-sort="ascending">Rank</th><th scope="col" class="left c-name" data-k="name">Model</th>${COLS.map(([id, t, title]) => `<th scope="col" class="c-${id}" data-k="${id}" title="${esc(title)}">${t}</th>`).join('')}<th scope="col" class="c-pick"><span class="vh">Compare</span></th></tr></thead><tbody>${models.map(homeRow).join('')}</tbody></table></div>
 <div id="tray" hidden><span></span> <a class="button" href="/compare">Compare</a> <button type="button">Clear</button></div>
 <section><h2>What is this leaderboard?</h2>
-<p>Every AI benchmark has its own list, and no two agree. ${NAME} merges them: ${data.benchmarks.length} benchmarks for ${list(Object.keys(data.categories).map(c => CATS[c]?.name || c))} become one score per model, allowing for how hard each test is. Which benchmarks count is decided by fixed rules, not by hand. <a href="/how-it-works">How it works, in plain words</a>, or <a href="/benchmarks">see every benchmark</a>.</p></section>`,
+<p>Every AI benchmark has its own list, and no two agree. ${NAME} merges them: ${nScored} benchmarks for ${list(Object.keys(data.categories).filter(c => !shownOnly.has(c)).map(c => CATS[c]?.name || c))} become one score per model, allowing for how hard each test is.${shownOnly.size ? ` The score is about what a model can do, so ${shownNames} is shown beside it and not counted in it, unless you add it with the sliders under “Make your own ranking”.` : ''} Which benchmarks count is decided by fixed rules, not by hand. <a href="/how-it-works">How it works, in plain words</a>, or <a href="/benchmarks">see every benchmark</a>.</p></section>`,
 });
 
 // ---------- Best for ----------
@@ -289,13 +292,13 @@ const benchRow = b => {
 await page({
   path: '/benchmarks', title: `LLM benchmarks: all ${data.benchmarks.length} explained and who leads | ${NAME}`,
   description: `What each of the ${data.benchmarks.length} AI benchmarks behind the ranking measures, in plain words, with the leading model on each and the rules for which benchmarks count. Updated daily.`,
-  h1: 'LLM benchmarks', crumbs: [['Benchmarks', '/benchmarks']], lead: `The ${data.benchmarks.length} benchmarks that make up the score: what each one tests, who publishes it and which ranked model leads it.`,
+  h1: 'LLM benchmarks', crumbs: [['Benchmarks', '/benchmarks']], lead: `The ${nScored} benchmarks that make up the score${shownOnly.size ? `, and ${data.benchmarks.length - nScored} on ${shownNames} that are shown beside it` : ''}: what each one tests, who publishes it and which ranked model leads it.`,
   body: `<p>A benchmark is a test for AI models: a fixed set of questions or tasks, marked the same way for every model. Each one below is a link to its source, where the full results are.</p>
 <p class="pills">${Object.entries(data.categories).map(([id, t]) => `<a href="#${id}" data-cat="${id}">${t} (${data.benchmarks.filter(b => b.category === id).length})</a>`).join('')}<a href="#left-out">Not scored</a></p>
 <h2>Which benchmarks count</h2>
 <p>Benchmarks are chosen by rules, not by hand. One is scored when its results come from someone who tests every model the same way (not the model's own maker), a model from the last 12 months has been tested on it, at least 8 models have a result, and it is a single test, not someone else's combined score. When a test has a newer version, a model counts only on the newest version it has taken. <a href="/how-it-works#rules">More about the rules</a>.</p>
 <p><b>Agreement</b> shows how closely a test puts models in the same order as all the other tests together: 1 is the very same order, 0 is no relation. It is for interest only. A test is never dropped for disagreeing, because it may be measuring something the others miss.</p>
-${Object.entries(data.categories).map(([id, t]) => `<h2 id="${id}" data-cat="${id}">${t}</h2><p class="muted">${esc(CATS[id]?.about || '')}</p>${table([['Benchmark', 1], ['From', 1], ['Leader', 1], ['Best result'], ['Models'], ['Agreement']], data.benchmarks.filter(b => b.category === id).map(benchRow)).replace('class="table"', 'class="table bench"')}`).join('')}
+${Object.entries(data.categories).map(([id, t]) => `<h2 id="${id}" data-cat="${id}">${t}</h2><p class="muted">${esc(CATS[id]?.about || '')}${shownOnly.has(id) ? ' <b>Shown, but not counted in the overall score</b>: these are votes on what people like, and the score is about what a model can do. <a href="/how-it-works#preference">Why</a>.' : ''}</p>${table([['Benchmark', 1], ['From', 1], ['Leader', 1], ['Best result'], ['Models'], ['Agreement']], data.benchmarks.filter(b => b.category === id).map(benchRow)).replace('class="table"', 'class="table bench"')}`).join('')}
 ${data.leftOut?.length ? `<h2 id="left-out">Read but not scored</h2><p>These were read from the sources and left out by the rules. Very old benchmarks that Epoch AI still lists are left out the same way and are not shown here.</p>${table([['Benchmark', 1], ['Why', 1]], data.leftOut.map(x => `<tr><th scope="row" class="left">${esc(x.name)}</th><td class="left">${esc(x.why)}</td></tr>`)).replace('class="table"', 'class="table bench"')}` : ''}`,
 });
 

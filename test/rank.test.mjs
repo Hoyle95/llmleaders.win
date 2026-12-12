@@ -42,3 +42,25 @@ test('no model is ranked on one source alone', () => {
   assert.deepEqual(eligible, ['both']);
   assert.equal(count.get('solo').n, 5);
 });
+
+test('human preference is fitted to the abilities but has no say in them', () => {
+  const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const up = Object.fromEntries(keys.map((k, i) => [k, 20 + i * 8 + (i % 3)])), down = Object.fromEntries(keys.map((k, i) => [k, 1500 - i * 40]));
+  const tests = [bench('t1', 'coding', up), bench('t2', 'math', up), bench('t3', 'coding', up)];
+  const votes = bench('v', 'preference', { ...down, 'votes-only': 1600 });
+  const without = fit(prepare(tests)).theta, p = prepare([...tests, votes]), withVotes = fit(p);
+  assert.equal(p.at(-1).w, 0);
+  assert.equal(p[0].w + p[1].w + p[2].w, 3, 'the benchmarks that count still average 1');
+  for (const k of keys) assert.ok(Math.abs(without.get(k) - withVotes.theta.get(k)) < 1e-9, `${k} moved`);
+  assert.equal(withVotes.theta.has('votes-only'), false, 'votes alone give no ability');
+  assert.ok(withVotes.par.at(-1).s < 0.5, 'the votes are still fitted: here they run against the tests');
+});
+
+test('preference results do not count towards being ranked', () => {
+  const s = new Map([['m', 1]]), b = (id, category, family) => ({ id, category, family, scores: s });
+  const some = [b('c1', 'coding'), b('c2', 'coding'), b('m1', 'math'), b('p1', 'preference'), b('p2', 'preference')];
+  const rule = { minBenchmarks: 4, minCategories: 2, maxPerFamily: 2 };
+  assert.deepEqual(whoIsRanked(some, rule).eligible, []);
+  assert.equal(whoIsRanked(some, rule).count.get('m').n, 5, 'every result is still counted for showing');
+  assert.deepEqual(whoIsRanked([...some, b('m2', 'math')], rule).eligible, ['m']);
+});

@@ -81,6 +81,7 @@ with its reason (`leftOut`) and shown on `/benchmarks`. A new file in Epoch's do
 `todo`, which the daily issue reports. To add a benchmark by hand that breaks a rule, change the rule instead.
 
 Categories: coding, agents, professional work (law, finance, tax, medicine, office work), reasoning, maths, preference.
+Preference is shown but not counted in the score (see Scoring).
 
 ### Scoring (`rank.mjs`)
 
@@ -90,14 +91,21 @@ Categories: coding, agents, professional work (law, finance, tax, medicine, offi
   benchmark is standardised and capped at +/-3 SD.
 - Every category gets the same total weight, split evenly over its benchmarks (since METHOD 3; before, 1 / sqrt(n)
   each, which let coding count twice as much as maths). The average benchmark has weight 1.
+- **Human preference has weight 0** (`SHOWN_ONLY` in `rank.mjs`, METHOD 5, the owner's decision, December 2026): the
+  score is about tested ability first, and votes on what people like are shown beside it. Its benchmarks are still
+  fitted (difficulty and slope) to the abilities, so the category score is on the same scale, but they have no pull
+  and don't count towards being ranked. The preference slider on the home page starts at 0 and adds it back. On
+  hidden results of the tests that count, leaving it out predicts a little better (86.0% of pairs right against
+  85.7%). Vote-based boards filed under coding and agents (Arena WebDev and Agent, Design Arena agents) still count.
 - Models with few results are pulled towards the average: `LAMBDA` 0.5 means half of one average result at the
   average. It was chosen with `npm run validate` (hide 15% of results, predict them from the rest), as every such
   setting must be: by what predicts best, never by where a model lands.
-- To be ranked: 4+ benchmarks in 2+ categories, where tests one source runs together (a `family`: LiveBench, Arena,
+- To be ranked: 4+ counted benchmarks in 2+ counted categories, where tests one source runs together (a `family`: LiveBench, Arena,
   MathArena, Vals, Design Arena) count at most twice. So no model is ranked on one test suite alone. Epoch's
-  benchmarks have no family (they are separate tests), so 23 models are ranked on Epoch alone (December 2026).
+  benchmarks have no family (they are separate tests), so 52 models are ranked on Epoch's counted benchmarks alone (December 2026).
 - METHOD 4 (December 2026): benchmarks chosen by rule, Vals AI added, the professional work category, series, and the
-  weaker pull to the average. 277 models on 116 benchmarks, from 218 on 45.
+  weaker pull to the average. 277 models on 116 benchmarks, from 218 on 45. METHOD 5, the same week: preference no
+  longer counted, so 263 models on 112 benchmarks; 14 models that needed votes to qualify dropped out.
 - A benchmark's `agreement` (rank correlation with the ranking made from all the others) is shown on `/benchmarks`
   and never used to drop one. Leaving out the low ones was tried and did not predict hidden results better; a low
   slope already gives such a test little pull.
@@ -108,7 +116,7 @@ Categories: coding, agents, professional work (law, finance, tax, medicine, offi
 - Nothing in the scoring may depend on who made a model. (Claude built this and Claude models rank near the top,
   so keep the method open to checking.)
 - Checks saved with every update (`checks` in `leaderboard.json`, shown on How it works): rank correlation with
-  Epoch's ECI (0.99 over 206 models), the Artificial Analysis Index (0.95 over 64) and the Vals Index (0.96 over 30),
+  Epoch's ECI (0.99 over 200 models), the Artificial Analysis Index (0.96 over 63) and the Vals Index (0.96 over 30),
   and how often the scores pick the better of two models on hidden results (86%). The indices share data with us,
   so they aren't independent proof.
 

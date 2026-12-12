@@ -12,7 +12,14 @@
 // 3: every category counts the same in total; MathArena added; no model ranked on one test suite alone.
 // 4: benchmarks are chosen by rule, so many more are scored (Vals AI added); a "Professional work" category;
 //    a model counts only on the newest version of a test it has taken; weaker pull to the average.
-export const METHOD = 4;
+// 5: human preference is shown beside the score but no longer counts in it.
+export const METHOD = 5;
+
+// Categories that are shown but have no say in the overall score, and don't count towards being ranked.
+// Human preference is votes on which answer people like, which is not the same as which answer is right, so
+// the score measures tested ability first. Its benchmarks still get a difficulty and a slope like any other,
+// so the category score is on the same scale as the rest, and the sliders on the home page can add it back.
+export const SHOWN_ONLY = new Set(['preference']);
 
 // LAMBDA: every model starts with this many average-weight results at the average, so a model with few results
 // can't top the list on a lucky handful. Chosen with `npm run validate`.
@@ -29,29 +36,32 @@ export function transform(x, kind) {
 // weights (for `npm run validate` only; the site uses 'category'):
 //   category  every category gets the same total weight, so one with many benchmarks can't outweigh one with few
 //   equal     every benchmark counts the same
-// Either way the average benchmark has weight 1.
-export function prepare(benchmarks, { weights = 'category' } = {}) {
+// Either way the average benchmark that counts has weight 1, and one in a shownOnly category has weight 0.
+export function prepare(benchmarks, { weights = 'category', shownOnly = SHOWN_ONLY } = {}) {
   const perCat = {};
-  for (const b of benchmarks) perCat[b.category] = (perCat[b.category] || 0) + 1;
-  const share = benchmarks.length / Object.keys(perCat).length;
+  let counted = 0;
+  for (const b of benchmarks) if (!shownOnly.has(b.category)) { perCat[b.category] = (perCat[b.category] || 0) + 1; counted++; }
+  const share = counted / (Object.keys(perCat).length || 1);
   return benchmarks.map(b => {
     const keys = [...b.scores.keys()], y = keys.map(k => transform(b.scores.get(k), b.transform));
     const m = mean(y), sd = Math.sqrt(mean(y.map(v => (v - m) ** 2))) || 1;
     return {
       id: b.id, category: b.category, keys, mean: m, sd, transform: b.transform,
       y: y.map(v => Math.max(-3, Math.min(3, (v - m) / sd))),
-      w: weights === 'equal' ? 1 : share / perCat[b.category],
+      w: shownOnly.has(b.category) ? 0 : weights === 'equal' ? 1 : share / perCat[b.category],
     };
   });
 }
 
 export function fit(prepared, { lambda = LAMBDA } = {}) {
   const theta = new Map();
-  for (const b of prepared) b.keys.forEach(k => theta.set(k, 0));
+  // Only results that count give a model an ability. A benchmark with weight 0 is fitted to those abilities
+  // and has no pull on them.
+  for (const b of prepared) if (b.w) b.keys.forEach(k => theta.set(k, 0));
   const par = prepared.map(() => ({ a: 0, s: 1 }));
   for (let round = 0; round < ROUNDS; round++) {
     const top = new Map(), bot = new Map();
-    prepared.forEach((b, j) => b.keys.forEach((k, i) => {
+    prepared.forEach((b, j) => b.w && b.keys.forEach((k, i) => {
       const { a, s } = par[j];
       top.set(k, (top.get(k) || 0) + b.w * s * (b.y[i] - a));
       bot.set(k, (bot.get(k) || 0) + b.w * s * s);
@@ -60,9 +70,11 @@ export function fit(prepared, { lambda = LAMBDA } = {}) {
     const v = [...theta.values()], m = mean(v), sd = Math.sqrt(mean(v.map(x => (x - m) ** 2))) || 1;
     for (const [k, x] of theta) theta.set(k, (x - m) / sd);
     prepared.forEach((b, j) => {
-      const t = b.keys.map(k => theta.get(k)), mt = mean(t), my = mean(b.y);
+      const at = b.keys.map((k, i) => i).filter(i => theta.has(b.keys[i]));
+      if (!at.length) return;
+      const t = at.map(i => theta.get(b.keys[i])), y = at.map(i => b.y[i]), mt = mean(t), my = mean(y);
       let cov = 0, vr = 0;
-      t.forEach((x, i) => { cov += (x - mt) * (b.y[i] - my); vr += (x - mt) ** 2; });
+      t.forEach((x, i) => { cov += (x - mt) * (y[i] - my); vr += (x - mt) ** 2; });
       // Lightly pulled to 1 so small benchmarks can't get extreme slopes.
       const s = Math.max(0.2, Math.min(3, (cov + 3) / (vr + 3)));
       par[j] = { s, a: my - s * mt };
@@ -87,13 +99,16 @@ export function categoryScores(prepared, par, category) {
 // Who has enough results to be ranked. Tests one source runs together (LiveBench's suites, Arena's boards)
 // share a family, which counts at most maxPerFamily times, so no model is ranked on one suite alone. Epoch's benchmarks
 // have no family: they are separate tests, so a model can be ranked on Epoch alone.
+// Benchmarks in a shownOnly category don't count: a model can't be ranked on results that have no say in its score.
 // count.get(key).n still counts every benchmark, for showing.
-export function whoIsRanked(benchmarks, { minBenchmarks, minCategories, maxPerFamily }) {
+export function whoIsRanked(benchmarks, { minBenchmarks, minCategories, maxPerFamily, shownOnly = SHOWN_ONLY }) {
   const count = new Map();
   for (const b of benchmarks) for (const k of b.scores.keys()) {
     const c = count.get(k) || { n: 0, cats: new Set(), families: new Map() };
     const f = b.family || b.id;
-    c.n++; c.cats.add(b.category); c.families.set(f, (c.families.get(f) || 0) + 1); count.set(k, c);
+    c.n++; count.set(k, c);
+    if (shownOnly.has(b.category)) continue;
+    c.cats.add(b.category); c.families.set(f, (c.families.get(f) || 0) + 1);
   }
   const counted = c => [...c.families.values()].reduce((s, n) => s + Math.min(n, maxPerFamily), 0);
   const eligible = [...count].filter(([, c]) => counted(c) >= minBenchmarks && c.cats.size >= minCategories).map(([k]) => k);
@@ -105,6 +120,7 @@ export function rankRanges(prepared, eligible, n = 150) {
   let seed = 12345;
   const rand = () => { seed = (seed * 1664525 + 1013904223) % 2 ** 32; return seed / 2 ** 32; };
   const seen = new Map(eligible.map(k => [k, []]));
+  prepared = prepared.filter(b => b.w);
   for (let r = 0; r < n; r++) {
     const { theta } = fit(prepared.map(() => prepared[Math.floor(rand() * prepared.length)]));
     const order = eligible.filter(k => theta.has(k)).sort((x, y) => theta.get(y) - theta.get(x));
@@ -158,6 +174,8 @@ export function heldOut(benchmarks, eligible, opts = {}, only = () => true) {
     const train = benchmarks.map((b, j) => ({ ...b, scores: new Map([...b.scores].filter(([k, s]) => !(ranked.has(k) && rand() < 0.15 && hidden[j].push([k, s])))) }));
     const prepared = prepare(train, opts), { theta, par } = fit(prepared, opts);
     prepared.forEach((b, j) => {
+      // Tested on the benchmarks the site counts, whatever is being tried, so that variants can be compared.
+      if (SHOWN_ONLY.has(b.category)) return;
       const seen = hidden[j].filter(([k]) => theta.has(k) && only(k, train));
       for (const [k, s] of seen) {
         const y = Math.max(-3, Math.min(3, (transform(s, b.transform) - b.mean) / b.sd));

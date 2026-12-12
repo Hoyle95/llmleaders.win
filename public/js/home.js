@@ -50,8 +50,8 @@
 
   const sliders = all('#weights input'), weight = Object.fromEntries(sliders.map(s => [s.dataset.w, s]));
   const logs = models.filter(m => m.blended != null).map(m => Math.log(m.blended)), lo = Math.min(...logs), hi = Math.max(...logs);
-  // Equal category weights without price (1, 1, 1, 1, 1 or 2, 2, 2, 2, 2) are the standard ranking.
-  const isCustom = () => weight.price.value !== '0' || new Set(sliders.filter(s => s.dataset.w !== 'price').map(s => s.value)).size > 1;
+  // The standard ranking: the sliders that start at 0 (price, human preference) still at 0, and the rest all equal.
+  const isCustom = () => sliders.some(s => s.defaultValue === '0' && s.value !== '0') || new Set(sliders.filter(s => s.defaultValue !== '0').map(s => s.value)).size > 1;
   // Returns the score, or why the model is left out: 'price' (none listed) or 'results' (none in a chosen category).
   const custom = m => {
     let sum = 0, w = 0, measured = false, cats = false;

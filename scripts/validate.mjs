@@ -29,6 +29,7 @@ const few = (k, train) => train.filter(b => b.scores.has(k)).length <= 8;
 const variants = [
   ['as the site scores', {}],
   ...[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 5].map(lambda => [`pull to average ${lambda}`, { lambda }]),
+  ['human preference counted too', { shownOnly: new Set() }],
   ['every benchmark equal', { weights: 'equal' }],
   ...[0.5, 1, 2].map(lambda => [`every benchmark equal, pull ${lambda}`, { weights: 'equal', lambda }]),
   // Leaving out benchmarks that disagree with all the others. Their hidden results are left out of the test

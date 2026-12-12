@@ -8,7 +8,8 @@ Visitor statistics on the live site are anonymous.
 
 Which benchmarks are scored is decided by rules, not by hand: tested by someone other than the model's maker, a single
 test (not a combined index), a model from the last 12 months tested, at least 8 models, and each model counted once
-when a test has several versions. The site's [How it works](https://llmleaders.win/how-it-works) page explains the
+when a test has several versions. Human preference (votes on which answer people like) is shown beside the score
+but not counted in it; the slider on the home page adds it back. The site's [How it works](https://llmleaders.win/how-it-works) page explains the
 whole method in plain words.
 
 ## Start
@@ -78,6 +79,7 @@ If PowerShell refuses to run `npm`, run the scripts directly: `node scripts/serv
 | Add a source | Write a loader in `scripts/lib/sources.mjs` and list it in `SOURCES` |
 | Join one model listed under two names | Add a line to `ALIASES` in `scripts/lib/names.mjs` |
 | Keep apart two models that were merged | Add its exact key to `SEPARATE` in `scripts/lib/names.mjs` |
+| Count human preference in the score again, or leave another category out | `SHOWN_ONLY` in `scripts/lib/rank.mjs`, then raise `METHOD` |
 | Change how many results a model needs | `MIN_BENCHMARKS`, `MIN_CATEGORIES` and `MAX_PER_FAMILY` in `scripts/update.mjs` |
 | Change page text or add a page | `scripts/build.mjs` (`scripts/lib/explain.mjs` for How it works) |
 | Change the logo | `LOGO` in `scripts/lib/html.mjs`, `public/favicon.svg`, `scripts/og.html`, and a 180×180 picture of it as `public/apple-touch-icon.png` |
