@@ -81,8 +81,7 @@ ${page.body}
 </main>
 <footer><div class="wrap">
 <p>Updated ${day(ctx.data.generated)}. Data from <a href="https://epoch.ai/benchmarks" rel="noopener">Epoch AI</a> and <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" rel="noopener">Arena</a> (both <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, rescaled and merged here), <a href="https://www.vals.ai/benchmarks" rel="noopener">Vals AI</a>, <a href="https://livebench.ai" rel="noopener">LiveBench</a>, <a href="https://matharena.ai" rel="noopener">MathArena</a>, <a href="https://artificialanalysis.ai" rel="noopener">Artificial Analysis</a>, <a href="https://www.designarena.ai" rel="noopener">Design Arena</a> and <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>. Not affiliated with any of them.</p>
-<p>${ctx.hasNew ? '<a href="/best/new">New models</a> · ' : ''}<a href="/companies">Companies</a> · <a href="/benchmarks">Benchmarks</a> · <a href="/how-it-works">How it works</a> · <a href="/how-it-works#download">Download</a> · <a href="https://github.com/Hoyle95/llmleaders.win" rel="noopener">Source code</a> · <a href="/privacy">Privacy policy</a></p>${ctx.credit ? `
-<p>Made by ${link(ctx.credit.name, ctx.credit.url)}</p>` : ''}
+<p>${ctx.hasNew ? '<a href="/best/new">New models</a> · ' : ''}<a href="/companies">Companies</a> · <a href="/benchmarks">Benchmarks</a> · <a href="/how-it-works">How it works</a> · <a href="/how-it-works#download">Download</a> · <a href="https://github.com/Hoyle95/llmleaders.win" rel="noopener">Source code</a> · <a href="/privacy">Privacy policy</a></p>
 </div></footer>
 </body>
 </html>

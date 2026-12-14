@@ -27,7 +27,7 @@ for (const f of ['/css/style.css', '/js/home.js', '/js/compare.js', '/og.png']) 
 // Set on Cloudflare, not in this public repo. The privacy policy names who runs the site, so a live deploy needs them.
 const { CREDIT_NAME, CREDIT_URL, WORKERS_CI } = process.env;
 if (WORKERS_CI && !(CREDIT_NAME && CREDIT_URL)) throw new Error('CREDIT_NAME and CREDIT_URL must be set for a live deploy.');
-const ctx = { data, asset: f => `${f}?v=${hashes[f]}`, credit: CREDIT_NAME && CREDIT_URL ? { name: CREDIT_NAME, url: CREDIT_URL } : null };
+const ctx = { data, asset: f => `${f}?v=${hashes[f]}` };
 
 const written = [];
 async function page(p) {
@@ -301,7 +301,7 @@ await page({
   path: '/how-it-works', title: `How the LLM ranking works, in plain words | ${NAME}`, description: how.description,
   h1: 'How it works', crumbs: [['How it works', '/how-it-works']], lead: how.lead, body: how.body,
 });
-const owner = ctx.credit ? link(ctx.credit.name, ctx.credit.url) : 'the person who set up this copy';
+const owner = CREDIT_NAME && CREDIT_URL ? link(CREDIT_NAME, CREDIT_URL) : 'the person who set up this copy';
 await page({
   path: '/privacy', noindex: true, title: `Privacy policy | ${NAME}`, description: 'What this site collects about visitors (nothing), who hosts it, and your rights.',
   h1: 'Privacy policy', lead: 'This site sets no cookies, saves nothing on your device and does not track you.',

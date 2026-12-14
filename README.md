@@ -168,9 +168,9 @@ to the Worker in Cloudflare. Two build variables are set on the Cloudflare trigg
 
 | Variable | What |
 |---|---|
-| `CREDIT_NAME`, `CREDIT_URL` | The "Made by" link in the footer, and who the privacy policy says runs the site |
+| `CREDIT_NAME`, `CREDIT_URL` | Who the privacy policy says runs the site, and a link to them. Shown nowhere else |
 
-Without them (locally, or in a fork) the site builds with no credit, and the policy names nobody.
+Without them (locally, or in a fork) the site still builds, and the policy names nobody.
 
 Because of the daily commit, run `git pull` before working on the project.
 

@@ -28,9 +28,9 @@ The live site is llmleaders.win (and www); the domain is attached in Cloudflare,
 - No cookies, and nothing saved in the browser at all (no localStorage), so no consent banner is needed. Keep it that
   way. The site is dark only; the theme button and its saved choice are gone. There are no
   visitor statistics.
-- The footer credit is added at deploy time from Cloudflare build variables (README, Hosting), so nothing personal is in
-  the repo. The privacy policy is in `scripts/build.mjs` and takes the name from the same variables. If the site starts
-  collecting anything, the policy has to say so first.
+- The owner is named only in the privacy policy (`scripts/build.mjs`), from Cloudflare build variables set at deploy time
+  (README, Hosting), so nothing personal is in the repo. No credit in the footer. If the site starts collecting anything,
+  the policy has to say so first.
 - British English on the page, in plain words.
 - Keyless, free sources only. Nothing that needs an account.
 - Source data is untrusted: the page sets it as text, never HTML, and only links `https://` URLs.
