@@ -4,7 +4,7 @@ Merges LLM benchmark scores from several public sources into one ranking, shown 
 **[llmleaders.win](https://llmleaders.win)**, updated daily.
 
 Plain Node and plain JavaScript. No npm packages, API keys or cookies, and nothing is saved in the visitor's browser.
-Visitor statistics on the live site are anonymous.
+The live site keeps no visitor statistics.
 
 Which benchmarks are scored is decided by rules, not by hand: tested by someone other than the model's maker, a single
 test (not a combined index), a model from the last 12 months tested, at least 8 models, and each model counted once
@@ -164,14 +164,13 @@ Nothing else starts the update. Cloudflare used to start it with a timer and two
 (`GITHUB_REPO` and `GITHUB_TOKEN`); if they are still set there, they can be deleted and the token revoked.
 
 `wrangler.jsonc` serves `dist/` as static assets. The domain (llmleaders.win, with www redirecting to it) is attached
-to the Worker in Cloudflare. Three build variables are set on the Cloudflare trigger rather than in this repo, and a live deploy fails without them:
+to the Worker in Cloudflare. Two build variables are set on the Cloudflare trigger rather than in this repo, and a live deploy fails without them:
 
 | Variable | What |
 |---|---|
-| `PRIVACY_URL` | Where the privacy policy is copied from at build time. Setting it also adds the visitor statistics script |
-| `CREDIT_NAME`, `CREDIT_URL` | The "Made by" link in the footer |
+| `CREDIT_NAME`, `CREDIT_URL` | The "Made by" link in the footer, and who the privacy policy says runs the site |
 
-Without them (locally, or in a fork) the site builds with a placeholder policy, no credit and no statistics.
+Without them (locally, or in a fork) the site builds with no credit, and the policy names nobody.
 
 Because of the daily commit, run `git pull` before working on the project.
 

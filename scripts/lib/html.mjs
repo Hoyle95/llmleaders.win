@@ -84,8 +84,7 @@ ${page.body}
 <p>${ctx.hasNew ? '<a href="/best/new">New models</a> · ' : ''}<a href="/companies">Companies</a> · <a href="/benchmarks">Benchmarks</a> · <a href="/how-it-works">How it works</a> · <a href="/how-it-works#download">Download</a> · <a href="https://github.com/Hoyle95/llmleaders.win" rel="noopener">Source code</a> · <a href="/privacy">Privacy policy</a></p>${ctx.credit ? `
 <p>Made by ${link(ctx.credit.name, ctx.credit.url)}</p>` : ''}
 </div></footer>
-${ctx.stats ? `<script src="/_p/script.js"${page.path === '/404' ? ' data-404' : ''} defer></script>
-` : ''}</body>
+</body>
 </html>
 `;
 }

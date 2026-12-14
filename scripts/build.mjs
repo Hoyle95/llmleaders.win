@@ -1,5 +1,5 @@
-// Builds the whole site into dist/ from data/ and public/. Runs on every deploy. Only the privacy policy
-// needs the network, and only when PRIVACY_URL is set (see README, Hosting).
+// Builds the whole site into dist/ from data/ and public/. Runs on every deploy,
+// and needs no network.
 import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,6 @@ import { SITE, NAME, esc, link, day, price, ordinal, list, num, bar, medal, resu
 import { CATS, BUDGET, buildView, rankChart, valueChart } from './lib/view.mjs';
 import { slugify } from './lib/slugs.mjs';
 import { howItWorks } from './lib/explain.mjs';
-import { get } from './lib/util.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -25,17 +24,10 @@ await cp(path.join(ROOT, 'public'), DIST, { recursive: true });
 const hashes = {};
 for (const f of ['/css/style.css', '/js/home.js', '/js/compare.js', '/og.png']) hashes[f] = createHash('sha1').update(await readFile(path.join(DIST, f))).digest('hex').slice(0, 8);
 
-// Set on Cloudflare, not in this public repo. Visitor statistics are only added together with the
-// privacy policy that explains them, and a live deploy without it fails.
-const { PRIVACY_URL, CREDIT_NAME, CREDIT_URL, WORKERS_CI } = process.env;
-if (WORKERS_CI && !(PRIVACY_URL && CREDIT_NAME && CREDIT_URL)) throw new Error('PRIVACY_URL, CREDIT_NAME and CREDIT_URL must be set for a live deploy.');
-let policy = null;
-if (PRIVACY_URL) {
-  policy = await (await get(PRIVACY_URL)).text();
-  if (!/<h1>\s*Privacy policy/.test(policy) || !policy.includes('</html>')) throw new Error('PRIVACY_URL did not return the privacy policy.');
-  await writeFile(path.join(DIST, 'privacy.html'), policy);
-}
-const ctx = { data, asset: f => `${f}?v=${hashes[f]}`, stats: !!policy, credit: CREDIT_NAME && CREDIT_URL ? { name: CREDIT_NAME, url: CREDIT_URL } : null };
+// Set on Cloudflare, not in this public repo. The privacy policy names who runs the site, so a live deploy needs them.
+const { CREDIT_NAME, CREDIT_URL, WORKERS_CI } = process.env;
+if (WORKERS_CI && !(CREDIT_NAME && CREDIT_URL)) throw new Error('CREDIT_NAME and CREDIT_URL must be set for a live deploy.');
+const ctx = { data, asset: f => `${f}?v=${hashes[f]}`, credit: CREDIT_NAME && CREDIT_URL ? { name: CREDIT_NAME, url: CREDIT_URL } : null };
 
 const written = [];
 async function page(p) {
@@ -309,7 +301,16 @@ await page({
   path: '/how-it-works', title: `How the LLM ranking works, in plain words | ${NAME}`, description: how.description,
   h1: 'How it works', crumbs: [['How it works', '/how-it-works']], lead: how.lead, body: how.body,
 });
-if (!policy) await page({ path: '/privacy', noindex: true, title: `Privacy policy | ${NAME}`, description: 'Added when the site is deployed.', h1: 'Privacy policy', body: '<p>The privacy policy is added when the site is deployed.</p>' });
+const owner = ctx.credit ? link(ctx.credit.name, ctx.credit.url) : 'the person who set up this copy';
+await page({
+  path: '/privacy', noindex: true, title: `Privacy policy | ${NAME}`, description: 'What this site collects about visitors (nothing), who hosts it, and your rights.',
+  h1: 'Privacy policy', lead: 'This site sets no cookies, saves nothing on your device and does not track you.',
+  body: `<h2>What is collected</h2><p>The site itself collects nothing about you. It has no accounts, forms, adverts or visitor statistics, and nothing you type in the search boxes or comparisons leaves your device.</p>
+<h2>Hosting</h2><p>The site is hosted by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>. Like any web host, it processes your IP address to deliver pages to you and to protect the site from attacks. The legal basis is <em>legitimate interests</em> (Article 6(1)(f) of the UK GDPR and the EU GDPR).</p>
+<h2>Who is responsible</h2><p>This site is run by ${owner}. Questions can also go in an <a href="https://github.com/Hoyle95/llmleaders.win/issues" rel="noopener">issue on GitHub</a>, which is public.</p>
+<h2>Your rights</h2><p>You have rights over your personal data under data protection law, including access, correction and erasure. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">Information Commissioner's Office (ICO)</a> in the UK, or to your local data protection authority in the EU.</p>
+<p class="muted">Last updated 14 December 2026.</p>`,
+});
 await page({ path: '/404', noindex: true, title: `Page not found | ${NAME}`, description: 'This page does not exist.', h1: 'Page not found', body: '<p>That page doesn\'t exist, or the model is no longer ranked.</p><p><a class="button" href="/">See the leaderboard</a></p>' });
 
 // ---------- Data files, sitemap, robots ----------

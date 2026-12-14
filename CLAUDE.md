@@ -26,14 +26,11 @@ The live site is llmleaders.win (and www); the domain is attached in Cloudflare,
 - Don't commit or push until asked. A push to `main` goes live. `git pull` first (the Action commits daily).
 - No npm packages. Plain JavaScript (ES modules in `scripts/`, one plain script in `public/js/`).
 - No cookies, and nothing saved in the browser at all (no localStorage), so no consent banner is needed. Keep it that
-  way. The site is dark only; the theme button and its saved choice are gone. Visitor statistics are anonymous: the
-  script is served first-party at `/_p/script.js` by another Worker, and `/_p/` must stay free on this site.
-- **Block the tracker when testing the live site in a browser**, or the test counts as a visitor. Block `*/_p/*` before
-  opening the first page (CDP `Network.setBlockedURLs`, Playwright `route.abort()`), and never disguise a headless
-  browser's user agent. Localhost and curl are not counted.
-- The privacy policy, the statistics script and the footer credit are added at deploy time from Cloudflare build
-  variables (README, Hosting), so nothing personal is in the repo. Don't edit the policy here. If the site starts
-  collecting anything new, the shared policy has to cover it first.
+  way. The site is dark only; the theme button and its saved choice are gone. There are no
+  visitor statistics.
+- The footer credit is added at deploy time from Cloudflare build variables (README, Hosting), so nothing personal is in
+  the repo. The privacy policy is in `scripts/build.mjs` and takes the name from the same variables. If the site starts
+  collecting anything, the policy has to say so first.
 - British English on the page, in plain words.
 - Keyless, free sources only. Nothing that needs an account.
 - Source data is untrusted: the page sets it as text, never HTML, and only links `https://` URLs.

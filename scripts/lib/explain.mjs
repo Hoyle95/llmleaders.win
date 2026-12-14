@@ -155,7 +155,7 @@ ${openRows.length ? `<h3>What is the best open-weight LLM?</h3><p>${modelLink(op
 <h3>Why isn't a model I know in the list?</h3><p>It probably has too few independent results yet: a model needs ${rules.minBenchmarks} benchmarks in ${rules.minCategories} categories. New models usually appear within days of release, once testers have run them. Models that only their maker has tested are never ranked.</p>
 <h3>Why did a model's rank change when it has no new results?</h3><p>Ranks are places in a queue. When a new model arrives above it, everything below moves down one. A new benchmark can also change how hard the old ones look. The up and down arrows on the home page ignore models that are new to the list.</p>
 <h3>Do you test the models yourselves?</h3><p>No. Every result comes from one of the sources above. This site only does the joining up.</p>
-<h3>Does the site track me?</h3><p>It sets no cookies and saves nothing on your device. Visits are counted without identifying anyone. The <a href="/privacy">privacy policy</a> has the details.</p>
+<h3>Does the site track me?</h3><p>No. It sets no cookies, saves nothing on your device and keeps no visitor statistics. The <a href="/privacy">privacy policy</a> has the details.</p>
 
 <h2 id="words">Words explained</h2>
 <dl class="gloss">
