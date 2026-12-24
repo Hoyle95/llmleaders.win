@@ -1,108 +1,108 @@
 {
  "claudefable5-2": {
   "slug": "claude-fable-5-2",
-  "hash": "6d958aac5a",
-  "changed": "2026-12-23"
+  "hash": "f662333114",
+  "changed": "2026-12-24"
  },
  "gemini4neon": {
   "slug": "gemini-4-neon",
-  "hash": "28a43f8d54",
-  "changed": "2026-12-23"
+  "hash": "0a8e3c70b8",
+  "changed": "2026-12-24"
  },
  "gemini4carbon": {
   "slug": "gemini-4-carbon",
-  "hash": "10e36d964e",
-  "changed": "2026-12-23"
+  "hash": "f48090bf64",
+  "changed": "2026-12-24"
  },
  "gpt6-2astra": {
   "slug": "gpt-6-2-astra",
-  "hash": "22f0ff258f",
-  "changed": "2026-12-23"
+  "hash": "4da5aadb86",
+  "changed": "2026-12-24"
  },
  "claudeopus5-5": {
   "slug": "claude-opus-5-5",
-  "hash": "a19ef80dcb",
-  "changed": "2026-12-23"
+  "hash": "5d327900e6",
+  "changed": "2026-12-24"
  },
  "gpt6astra": {
   "slug": "gpt-6-astra",
-  "hash": "bb54152dd6",
-  "changed": "2026-12-23"
+  "hash": "7332c74988",
+  "changed": "2026-12-24"
  },
  "gpt6-1sol": {
   "slug": "gpt-6-1-sol",
-  "hash": "3eb65b11aa",
-  "changed": "2026-12-23"
+  "hash": "9ea8f6750b",
+  "changed": "2026-12-24"
  },
  "claudefable5-1": {
   "slug": "claude-fable-5-1",
-  "hash": "e1542ca59b",
-  "changed": "2026-12-23"
+  "hash": "a5fb289953",
+  "changed": "2026-12-24"
  },
  "gemini4argon": {
   "slug": "gemini-4-argon",
-  "hash": "2a0a63f9f6",
-  "changed": "2026-12-23"
+  "hash": "dcb914d29e",
+  "changed": "2026-12-24"
  },
  "gemini4hydrogen": {
   "slug": "gemini-4-hydrogen",
-  "hash": "8655bc05ad",
-  "changed": "2026-12-23"
+  "hash": "714ced2fd8",
+  "changed": "2026-12-24"
  },
  "claudesonnet5-5": {
   "slug": "claude-sonnet-5-5",
-  "hash": "6b746994c8",
-  "changed": "2026-12-23"
+  "hash": "19d09e5463",
+  "changed": "2026-12-24"
  },
  "gpt6-2sol": {
   "slug": "gpt-6-2-sol",
-  "hash": "4c8c594c82",
-  "changed": "2026-12-23"
+  "hash": "0694601d41",
+  "changed": "2026-12-24"
  },
  "gpt6-1terra": {
   "slug": "gpt-6-1-terra",
-  "hash": "7643f77bc7",
-  "changed": "2026-12-23"
+  "hash": "1aeb08bb73",
+  "changed": "2026-12-24"
  },
  "claudeopus5": {
   "slug": "claude-opus-5",
-  "hash": "ce0cee2a90",
-  "changed": "2026-12-23"
+  "hash": "b522972db2",
+  "changed": "2026-12-24"
  },
  "claudefable5": {
   "slug": "claude-fable-5",
-  "hash": "af11613c8b",
-  "changed": "2026-12-23"
+  "hash": "fd6c0cbee7",
+  "changed": "2026-12-24"
  },
  "gpt6sol": {
   "slug": "gpt-6-sol",
-  "hash": "5bf76ab81b",
-  "changed": "2026-12-23"
+  "hash": "b14ec1c82e",
+  "changed": "2026-12-24"
  },
  "musewonder": {
   "slug": "muse-wonder",
-  "hash": "6c6b4ec119",
-  "changed": "2026-12-23"
+  "hash": "9a8764980d",
+  "changed": "2026-12-24"
  },
  "qwen4max": {
   "slug": "qwen4-max",
-  "hash": "6972c7e537",
-  "changed": "2026-12-23"
+  "hash": "d0af161c47",
+  "changed": "2026-12-24"
  },
  "gpt5-6sol": {
   "slug": "gpt-5-6-sol",
-  "hash": "85a5f8f59b",
-  "changed": "2026-12-23"
+  "hash": "d7c1e001a6",
+  "changed": "2026-12-24"
  },
  "kimik3-1pro": {
   "slug": "kimi-k3-1-pro",
-  "hash": "be9a254342",
-  "changed": "2026-12-23"
+  "hash": "067445c99a",
+  "changed": "2026-12-24"
  },
  "musespark1-3": {
   "slug": "muse-spark-1-3",
-  "hash": "613d337101",
-  "changed": "2026-12-23"
+  "hash": "a6692f29b4",
+  "changed": "2026-12-24"
  },
  "gpt5-5pro": {
   "slug": "gpt-5-5-pro",
@@ -111,158 +111,158 @@
  },
  "deepseekv4-1flash1017": {
   "slug": "deepseek-v4-1-flash-1017",
-  "hash": "04c4494b78",
-  "changed": "2026-12-23"
+  "hash": "255d7c264a",
+  "changed": "2026-12-24"
  },
  "gpt5-6terra": {
   "slug": "gpt-5-6-terra",
-  "hash": "82197dfc23",
-  "changed": "2026-12-23"
+  "hash": "375be9dddd",
+  "changed": "2026-12-24"
  },
  "gpt5-5": {
   "slug": "gpt-5-5",
-  "hash": "30d526ea51",
-  "changed": "2026-12-23"
+  "hash": "ff38516f86",
+  "changed": "2026-12-24"
  },
  "claudeopus4-8": {
   "slug": "claude-opus-4-8",
-  "hash": "7bda319c17",
-  "changed": "2026-12-23"
+  "hash": "2c3998d7cb",
+  "changed": "2026-12-24"
  },
  "claudehaiku5-5": {
   "slug": "claude-haiku-5-5",
-  "hash": "14090bc281",
-  "changed": "2026-12-23"
+  "hash": "17cc4e3961",
+  "changed": "2026-12-24"
  },
  "grok4-7": {
   "slug": "grok-4-7",
-  "hash": "7fc9a3e6b9",
-  "changed": "2026-12-23"
+  "hash": "bd6c460380",
+  "changed": "2026-12-24"
  },
  "gemini3-7flash": {
   "slug": "gemini-3-7-flash",
-  "hash": "6d7ed07260",
-  "changed": "2026-12-23"
+  "hash": "e3f07484c3",
+  "changed": "2026-12-24"
  },
  "kimik3": {
   "slug": "kimi-k3",
-  "hash": "40cd935134",
-  "changed": "2026-12-23"
+  "hash": "e2b1127d95",
+  "changed": "2026-12-24"
  },
  "gpt5-4pro": {
   "slug": "gpt-5-4-pro",
-  "hash": "5667e9cda2",
-  "changed": "2026-12-23"
+  "hash": "1d5dc4117a",
+  "changed": "2026-12-24"
  },
  "grok4-6": {
   "slug": "grok-4-6",
-  "hash": "eccd8d45b8",
-  "changed": "2026-12-23"
+  "hash": "f409924c5a",
+  "changed": "2026-12-24"
  },
  "museember": {
   "slug": "muse-ember",
-  "hash": "5dce08cbc9",
-  "changed": "2026-12-23"
+  "hash": "8de8bcd69d",
+  "changed": "2026-12-24"
  },
  "gemini3-8flash": {
   "slug": "gemini-3-8-flash",
-  "hash": "a7ab116eb5",
-  "changed": "2026-12-23"
+  "hash": "14005b83fb",
+  "changed": "2026-12-24"
  },
  "claudeopus4-7": {
   "slug": "claude-opus-4-7",
-  "hash": "a6d20694d8",
-  "changed": "2026-12-23"
+  "hash": "61574d2412",
+  "changed": "2026-12-24"
  },
  "qwen3-8max": {
   "slug": "qwen-3-8-max",
-  "hash": "15d5880d30",
-  "changed": "2026-12-23"
+  "hash": "4dbe62f08e",
+  "changed": "2026-12-24"
  },
  "mimov2-6pro": {
   "slug": "mimo-v2-6-pro",
-  "hash": "30953d05d9",
-  "changed": "2026-12-23"
+  "hash": "9e835268e3",
+  "changed": "2026-12-24"
  },
  "glm5-3": {
   "slug": "glm-5-3",
-  "hash": "a9f6ad35a0",
-  "changed": "2026-12-23"
+  "hash": "a095ec3b01",
+  "changed": "2026-12-24"
  },
  "claudesonnet5": {
   "slug": "claude-sonnet-5",
-  "hash": "ca88423361",
-  "changed": "2026-12-23"
+  "hash": "e826092cf5",
+  "changed": "2026-12-24"
  },
  "inkling2small": {
   "slug": "inkling-2-small",
-  "hash": "bac09f3a45",
-  "changed": "2026-12-23"
+  "hash": "12adf36602",
+  "changed": "2026-12-24"
  },
  "claudeopus4-6": {
   "slug": "claude-opus-4-6",
-  "hash": "d24aa9cd19",
-  "changed": "2026-12-23"
+  "hash": "22f42174d0",
+  "changed": "2026-12-24"
  },
  "deepseekv4-1flash": {
   "slug": "deepseek-v4-1-flash",
-  "hash": "ddf783f19b",
-  "changed": "2026-12-23"
+  "hash": "3504681dd3",
+  "changed": "2026-12-24"
  },
  "qwen3-8max0902": {
   "slug": "qwen3-8-max-0902",
-  "hash": "8d11713705",
-  "changed": "2026-12-23"
+  "hash": "802e72d71e",
+  "changed": "2026-12-24"
  },
  "gpt5-4": {
   "slug": "gpt-5-4",
-  "hash": "51e811ee6d",
-  "changed": "2026-12-23"
+  "hash": "06264f06a1",
+  "changed": "2026-12-24"
  },
  "grok4-5": {
   "slug": "grok-4-5",
-  "hash": "0cce76a717",
-  "changed": "2026-12-23"
+  "hash": "e3a901e87c",
+  "changed": "2026-12-24"
  },
  "gpt6luna": {
   "slug": "gpt-6-luna",
-  "hash": "0fdb6b3f5e",
-  "changed": "2026-12-23"
+  "hash": "0cd9a46e21",
+  "changed": "2026-12-24"
  },
  "gpt5-6luna": {
   "slug": "gpt-5-6-luna",
-  "hash": "54c8752a9b",
-  "changed": "2026-12-23"
+  "hash": "530192e985",
+  "changed": "2026-12-24"
  },
  "tencenthy4preview": {
   "slug": "tencent-hy4-preview",
-  "hash": "4fb6bdc814",
-  "changed": "2026-12-23"
+  "hash": "85f1ee48d6",
+  "changed": "2026-12-24"
  },
  "musespark1-2": {
   "slug": "muse-spark-1-2",
-  "hash": "4394e8d207",
-  "changed": "2026-12-23"
+  "hash": "6cf5fee6bf",
+  "changed": "2026-12-24"
  },
  "musespark1-1": {
   "slug": "muse-spark-1-1",
-  "hash": "2e52444375",
-  "changed": "2026-12-23"
+  "hash": "0eb491f3c1",
+  "changed": "2026-12-24"
  },
  "deepseekv4pro0813": {
   "slug": "deepseek-v4-pro-0813",
-  "hash": "9e461c8d03",
-  "changed": "2026-12-23"
+  "hash": "2792755727",
+  "changed": "2026-12-24"
  },
  "glm5-3flash": {
   "slug": "glm-5-3-flash",
-  "hash": "a71e06bafd",
-  "changed": "2026-12-23"
+  "hash": "9dd0a07f81",
+  "changed": "2026-12-24"
  },
  "gemini3-6flash": {
   "slug": "gemini-3-6-flash",
-  "hash": "edf87c9761",
-  "changed": "2026-12-23"
+  "hash": "45f9462643",
+  "changed": "2026-12-24"
  },
  "gpt5-2pro": {
   "slug": "gpt-5-2-pro",
@@ -271,38 +271,38 @@
  },
  "gemini3-5flash": {
   "slug": "gemini-3-5-flash",
-  "hash": "156fd723a0",
-  "changed": "2026-12-23"
+  "hash": "9def70c8d5",
+  "changed": "2026-12-24"
  },
  "minimaxm3-1flash": {
   "slug": "minimax-m3-1-flash",
-  "hash": "5bfd1d0534",
-  "changed": "2026-12-23"
+  "hash": "2019857e82",
+  "changed": "2026-12-24"
  },
  "glm5-2": {
   "slug": "glm-5-2",
-  "hash": "95633d4360",
-  "changed": "2026-12-23"
+  "hash": "9d558ac5aa",
+  "changed": "2026-12-24"
  },
  "mimov2-6flash": {
   "slug": "mimo-v2-6-flash",
-  "hash": "64bb12826f",
-  "changed": "2026-12-23"
+  "hash": "48909e584b",
+  "changed": "2026-12-24"
  },
  "step5preview": {
   "slug": "step-5-preview",
-  "hash": "d98471a8bf",
-  "changed": "2026-12-23"
+  "hash": "d2f5625f75",
+  "changed": "2026-12-24"
  },
  "gemini3-1pro": {
   "slug": "gemini-3-1-pro",
-  "hash": "1d5f8882f6",
-  "changed": "2026-12-23"
+  "hash": "d9eb282e64",
+  "changed": "2026-12-24"
  },
  "qwen3-7max": {
   "slug": "qwen3-7-max",
-  "hash": "7609271e5f",
-  "changed": "2026-12-23"
+  "hash": "ed65076d57",
+  "changed": "2026-12-24"
  },
  "mistrallarge4preview": {
   "slug": "mistral-large-4-preview",
@@ -311,53 +311,53 @@
  },
  "musespark": {
   "slug": "muse-spark",
-  "hash": "7c4dcc5f0c",
-  "changed": "2026-12-22"
+  "hash": "c1633c6c75",
+  "changed": "2026-12-24"
  },
  "claudesonnet4-6": {
   "slug": "claude-sonnet-4-6",
-  "hash": "a2304c58e3",
-  "changed": "2026-12-23"
+  "hash": "54d467bbb0",
+  "changed": "2026-12-24"
  },
  "deepseekv4flash0731": {
   "slug": "deepseek-v4-flash-0731",
-  "hash": "6f57b3bd1f",
-  "changed": "2026-12-23"
+  "hash": "707bd5be06",
+  "changed": "2026-12-24"
  },
  "musesparkopen": {
   "slug": "muse-spark-open",
-  "hash": "e1e419ca54",
-  "changed": "2026-12-23"
+  "hash": "122fcb0cdb",
+  "changed": "2026-12-24"
  },
  "gemini3pro": {
   "slug": "gemini-3-pro",
-  "hash": "72a71e02bb",
-  "changed": "2026-12-23"
+  "hash": "411554a60f",
+  "changed": "2026-12-24"
  },
  "gemini3flash": {
   "slug": "gemini-3-flash",
-  "hash": "cad0bd2d4f",
-  "changed": "2026-12-23"
+  "hash": "7305c6ff2b",
+  "changed": "2026-12-24"
  },
  "kimik2-6": {
   "slug": "kimi-k2-6",
-  "hash": "df8ddc0e49",
-  "changed": "2026-12-23"
+  "hash": "6d96b2766c",
+  "changed": "2026-12-24"
  },
  "claudeopus4-5": {
   "slug": "claude-opus-4-5",
-  "hash": "0f73f7a9a8",
-  "changed": "2026-12-23"
+  "hash": "2396041821",
+  "changed": "2026-12-24"
  },
  "qwen3-8-27b": {
   "slug": "qwen-3-8-27b",
-  "hash": "e75d8d2e0f",
-  "changed": "2026-12-23"
+  "hash": "63aa54d072",
+  "changed": "2026-12-24"
  },
  "gpt5-2": {
   "slug": "gpt-5-2",
-  "hash": "ceec1c76f1",
-  "changed": "2026-12-23"
+  "hash": "b9af03735a",
+  "changed": "2026-12-24"
  },
  "gpt5pro": {
   "slug": "gpt-5-pro",
@@ -366,108 +366,108 @@
  },
  "gpt5-3codex": {
   "slug": "gpt-5-3-codex",
-  "hash": "0e1d513d55",
-  "changed": "2026-12-23"
+  "hash": "5b31d78812",
+  "changed": "2026-12-24"
  },
  "qwen3-6maxpreview": {
   "slug": "qwen-3-6-max-preview",
-  "hash": "8edb7b3354",
-  "changed": "2026-12-23"
+  "hash": "721c0ec28c",
+  "changed": "2026-12-24"
  },
  "glm5-1": {
   "slug": "glm-5-1",
-  "hash": "54b0997596",
-  "changed": "2026-12-23"
+  "hash": "b2467cc806",
+  "changed": "2026-12-24"
  },
  "grok4-20": {
   "slug": "grok-4-20",
-  "hash": "651a3d060a",
-  "changed": "2026-12-23"
+  "hash": "1247872b8f",
+  "changed": "2026-12-24"
  },
  "inkling2mini": {
   "slug": "inkling-2-mini",
-  "hash": "18533c2306",
-  "changed": "2026-12-23"
+  "hash": "381d84fe30",
+  "changed": "2026-12-24"
  },
  "gpt5": {
   "slug": "gpt-5",
-  "hash": "1a151111bb",
-  "changed": "2026-12-23"
+  "hash": "ba73b2ae78",
+  "changed": "2026-12-24"
  },
  "gpt5-4mini": {
   "slug": "gpt-5-4-mini",
-  "hash": "0903bcaa02",
-  "changed": "2026-12-23"
+  "hash": "7b59ae6bcf",
+  "changed": "2026-12-24"
  },
  "beam1-0": {
   "slug": "beam-1-0",
-  "hash": "fd606483bf",
-  "changed": "2026-12-23"
+  "hash": "59fdd8023e",
+  "changed": "2026-12-24"
  },
  "kimik2-7code": {
   "slug": "kimi-k2-7-code",
-  "hash": "b866911c6b",
-  "changed": "2026-12-23"
+  "hash": "7bb7707cec",
+  "changed": "2026-12-24"
  },
  "deepseekv4pro": {
   "slug": "deepseek-v4-pro",
-  "hash": "11e871d94a",
-  "changed": "2026-12-23"
+  "hash": "533d7788d1",
+  "changed": "2026-12-24"
  },
  "mistrallarge4": {
   "slug": "mistral-large-4",
-  "hash": "c67e76e072",
-  "changed": "2026-12-23"
+  "hash": "14d066a56a",
+  "changed": "2026-12-24"
  },
  "mimov2-5pro": {
   "slug": "mimo-v2-5-pro",
-  "hash": "3e9559a956",
-  "changed": "2026-12-23"
+  "hash": "fb50220ae4",
+  "changed": "2026-12-24"
  },
  "grok4-3beta": {
   "slug": "grok-4-3-beta",
-  "hash": "eb8e1eef8d",
-  "changed": "2026-12-23"
+  "hash": "7595cb69cd",
+  "changed": "2026-12-24"
  },
  "qwen3-7plus": {
   "slug": "qwen3-7-plus",
-  "hash": "1cccc381e5",
-  "changed": "2026-12-23"
+  "hash": "c46bf04bf3",
+  "changed": "2026-12-24"
  },
  "glm5": {
   "slug": "glm-5",
-  "hash": "f95815c06a",
-  "changed": "2026-12-23"
+  "hash": "731cc62241",
+  "changed": "2026-12-24"
  },
  "kimik2-5": {
   "slug": "kimi-k2-5",
-  "hash": "66632bef22",
-  "changed": "2026-12-23"
+  "hash": "cce6d4941f",
+  "changed": "2026-12-24"
  },
  "deepseekv4flash": {
   "slug": "deepseek-v4-flash",
-  "hash": "2b1f90e39a",
-  "changed": "2026-12-23"
+  "hash": "99b3ab4dfe",
+  "changed": "2026-12-24"
  },
  "gpt5-5instant": {
   "slug": "gpt-5-5-instant",
-  "hash": "95b835b2da",
-  "changed": "2026-12-23"
+  "hash": "bfb91e24eb",
+  "changed": "2026-12-24"
  },
  "gpt5-1": {
   "slug": "gpt-5-1",
-  "hash": "b2d2d02b7b",
-  "changed": "2026-12-23"
+  "hash": "0173869401",
+  "changed": "2026-12-24"
  },
  "o3": {
   "slug": "o3",
-  "hash": "ce95974f59",
-  "changed": "2026-12-23"
+  "hash": "4422e4fc38",
+  "changed": "2026-12-24"
  },
  "minimaxm3": {
   "slug": "minimax-m3",
-  "hash": "f5b88145ae",
-  "changed": "2026-12-23"
+  "hash": "de78aa8091",
+  "changed": "2026-12-24"
  },
  "hy3": {
   "slug": "hy3",
@@ -486,68 +486,68 @@
  },
  "mimov2-5": {
   "slug": "mimo-v2-5",
-  "hash": "effcb32b1d",
-  "changed": "2026-12-23"
+  "hash": "9fc437f07f",
+  "changed": "2026-12-24"
  },
  "gpt5-4nano": {
   "slug": "gpt-5-4-nano",
-  "hash": "7b41f530f3",
-  "changed": "2026-12-23"
+  "hash": "2a8808ece5",
+  "changed": "2026-12-24"
  },
  "inklingsmall": {
   "slug": "inkling-small",
-  "hash": "b965c95f5b",
-  "changed": "2026-12-23"
+  "hash": "4317359e4a",
+  "changed": "2026-12-24"
  },
  "qwen3-6plus": {
   "slug": "qwen-3-6-plus",
-  "hash": "dc6d754f4c",
-  "changed": "2026-12-23"
+  "hash": "f4d451ba15",
+  "changed": "2026-12-24"
  },
  "claudesonnet4-5": {
   "slug": "claude-sonnet-4-5",
-  "hash": "d431056cdd",
-  "changed": "2026-12-23"
+  "hash": "ad55058ff2",
+  "changed": "2026-12-24"
  },
  "qwen3-5-397ba17b": {
   "slug": "qwen3-5-397b-a17b",
-  "hash": "3053507041",
-  "changed": "2026-12-23"
+  "hash": "0b04d07a68",
+  "changed": "2026-12-24"
  },
  "claudeopus4": {
   "slug": "claude-opus-4",
-  "hash": "248eb3cc7e",
-  "changed": "2026-12-23"
+  "hash": "6eac5a136e",
+  "changed": "2026-12-24"
  },
  "gemini3-5flashlite": {
   "slug": "gemini-3-5-flash-lite",
-  "hash": "a6cf7ae1fe",
-  "changed": "2026-12-23"
+  "hash": "2cfc9f6a63",
+  "changed": "2026-12-24"
  },
  "inkling": {
   "slug": "inkling",
-  "hash": "b6cffc243b",
-  "changed": "2026-12-23"
+  "hash": "3fe7f454e9",
+  "changed": "2026-12-24"
  },
  "glm4-7": {
   "slug": "glm-4-7",
-  "hash": "cc7ce8df7b",
-  "changed": "2026-12-23"
+  "hash": "c20e5489cd",
+  "changed": "2026-12-24"
  },
  "grok4": {
   "slug": "grok-4",
-  "hash": "b76c560c2c",
-  "changed": "2026-12-23"
+  "hash": "d5cfb963f1",
+  "changed": "2026-12-24"
  },
  "claudeopus4-1": {
   "slug": "claude-opus-4-1",
-  "hash": "59be8e54d4",
-  "changed": "2026-12-23"
+  "hash": "974ab03c10",
+  "changed": "2026-12-24"
  },
  "nemotron3-5supervl": {
   "slug": "nemotron-3-5-super-vl",
-  "hash": "12011f4b10",
-  "changed": "2026-12-23"
+  "hash": "0cbdf87e0a",
+  "changed": "2026-12-24"
  },
  "smaugnemotron3-5": {
   "slug": "smaug-nemotron-3-5-nvfp4",
@@ -556,18 +556,18 @@
  },
  "gpt5mini": {
   "slug": "gpt-5-mini",
-  "hash": "cd0d613b97",
-  "changed": "2026-12-23"
+  "hash": "e4efd0389b",
+  "changed": "2026-12-24"
  },
  "qwen3-5-122ba10b": {
   "slug": "qwen3-5-122b-a10b",
-  "hash": "1e2aad2785",
-  "changed": "2026-12-22"
+  "hash": "bbd3804dcf",
+  "changed": "2026-12-24"
  },
  "minimaxm2-7": {
   "slug": "minimax-m2-7",
-  "hash": "b05104dadc",
-  "changed": "2026-12-23"
+  "hash": "63c321f8be",
+  "changed": "2026-12-24"
  },
  "museglimmer": {
   "slug": "muse-glimmer",
@@ -576,58 +576,58 @@
  },
  "deepseekv3-2": {
   "slug": "deepseek-v3-2",
-  "hash": "16a7158436",
-  "changed": "2026-12-23"
+  "hash": "e324cb2564",
+  "changed": "2026-12-24"
  },
  "o4mini": {
   "slug": "o4-mini",
-  "hash": "717d35a83d",
-  "changed": "2026-12-23"
+  "hash": "3660cf92c9",
+  "changed": "2026-12-24"
  },
  "qwen3-5-27b": {
   "slug": "qwen3-5-27b",
-  "hash": "961886778c",
-  "changed": "2026-12-23"
+  "hash": "a977f9afeb",
+  "changed": "2026-12-24"
  },
  "deepseekv3-1terminus": {
   "slug": "deepseek-v3-1-terminus",
-  "hash": "3b1161c2c2",
-  "changed": "2026-12-23"
+  "hash": "7c3d318141",
+  "changed": "2026-12-24"
  },
  "deepseekv3-2exp": {
   "slug": "deepseek-v3-2-exp",
-  "hash": "25e152dfc3",
-  "changed": "2026-12-23"
+  "hash": "32762d10c0",
+  "changed": "2026-12-24"
  },
  "kimik2thinking": {
   "slug": "kimi-k2-thinking",
-  "hash": "b69e0bb05f",
-  "changed": "2026-12-23"
+  "hash": "5d504e859d",
+  "changed": "2026-12-24"
  },
  "grok4-1fast": {
   "slug": "grok-4-1-fast",
-  "hash": "7191cfe5aa",
-  "changed": "2026-12-23"
+  "hash": "c20125136e",
+  "changed": "2026-12-24"
  },
  "gemini2-5projun2025": {
   "slug": "gemini-2-5-pro-jun-2025",
-  "hash": "f83bda553b",
-  "changed": "2026-12-23"
+  "hash": "a3d59cee40",
+  "changed": "2026-12-24"
  },
  "minimaxm2-5": {
   "slug": "minimax-m2-5",
-  "hash": "afc117e9c3",
-  "changed": "2026-12-23"
+  "hash": "c924e85be3",
+  "changed": "2026-12-24"
  },
  "claudesonnet4": {
   "slug": "claude-sonnet-4",
-  "hash": "c3f693afd0",
-  "changed": "2026-12-23"
+  "hash": "c09e334d7c",
+  "changed": "2026-12-24"
  },
  "qwen3-235ba22bthinkingjul2025": {
   "slug": "qwen3-235b-a22b-thinking-jul-2025",
-  "hash": "753647bcd4",
-  "changed": "2026-12-22"
+  "hash": "b7af55e6c2",
+  "changed": "2026-12-24"
  },
  "solarpro4": {
   "slug": "solar-pro-4",
@@ -636,18 +636,18 @@
  },
  "qwen3max": {
   "slug": "qwen3-max",
-  "hash": "d613255d5e",
-  "changed": "2026-12-23"
+  "hash": "b7e082b7ca",
+  "changed": "2026-12-24"
  },
  "nemotron3ultra": {
   "slug": "nemotron-3-ultra",
-  "hash": "13e11b9567",
-  "changed": "2026-12-23"
+  "hash": "ac3d2177d0",
+  "changed": "2026-12-24"
  },
  "gemma4-26ba4b": {
   "slug": "gemma-4-26b-a4b",
-  "hash": "17be43d303",
-  "changed": "2026-12-23"
+  "hash": "8767e36cb1",
+  "changed": "2026-12-24"
  },
  "qwen3-6-27b": {
   "slug": "qwen3-6-27b",
@@ -656,63 +656,63 @@
  },
  "qwen3-5plushosted397ba17b": {
   "slug": "qwen-3-5-plus-hosted-397b-a17b",
-  "hash": "a5807b51ac",
-  "changed": "2026-12-23"
+  "hash": "77073b9102",
+  "changed": "2026-12-24"
  },
  "gemini3-1flashlite": {
   "slug": "gemini-3-1-flash-lite",
-  "hash": "4d1ab5ad02",
-  "changed": "2026-12-23"
+  "hash": "3dbdf1cffc",
+  "changed": "2026-12-24"
  },
  "step3-7flash": {
   "slug": "step-3-7-flash",
-  "hash": "61297e6552",
-  "changed": "2026-12-23"
+  "hash": "00bb47efab",
+  "changed": "2026-12-24"
  },
  "minimaxm2-1": {
   "slug": "minimax-m2-1",
-  "hash": "caf4db909a",
-  "changed": "2026-12-23"
+  "hash": "d0099dbbd2",
+  "changed": "2026-12-24"
  },
  "o1": {
   "slug": "o1",
-  "hash": "6586622934",
-  "changed": "2026-12-23"
+  "hash": "a1b5c2c11c",
+  "changed": "2026-12-24"
  },
  "deepseekr1may2025": {
   "slug": "deepseek-r1-may-2025",
-  "hash": "c282b4270b",
-  "changed": "2026-12-23"
+  "hash": "fb39e902f5",
+  "changed": "2026-12-24"
  },
  "claude3-7sonnet": {
   "slug": "claude-3-7-sonnet",
-  "hash": "c2b469c272",
-  "changed": "2026-12-23"
+  "hash": "fdfd85dda9",
+  "changed": "2026-12-24"
  },
  "gpt4-5": {
   "slug": "gpt-4-5",
-  "hash": "91416dceac",
-  "changed": "2026-12-23"
+  "hash": "458c89094e",
+  "changed": "2026-12-24"
  },
  "glm4-5": {
   "slug": "glm-4-5",
-  "hash": "e7dbe0767a",
-  "changed": "2026-12-23"
+  "hash": "832b8e1968",
+  "changed": "2026-12-24"
  },
  "deepseekv3-1": {
   "slug": "deepseek-v3-1",
-  "hash": "4b831df017",
-  "changed": "2026-12-23"
+  "hash": "0c33dce483",
+  "changed": "2026-12-24"
  },
  "qwen3-235ba22b": {
   "slug": "qwen3-235b-a22b",
-  "hash": "44e5c00399",
-  "changed": "2026-12-23"
+  "hash": "b1de5845d2",
+  "changed": "2026-12-24"
  },
  "qwen3-5flashhosted35ba3b": {
   "slug": "qwen-3-5-flash-hosted-35b-a3b",
-  "hash": "7a5f5b59fc",
-  "changed": "2026-12-23"
+  "hash": "d3c96f9528",
+  "changed": "2026-12-24"
  },
  "qwen3-7flash": {
   "slug": "qwen3-7-flash",
@@ -726,48 +726,48 @@
  },
  "mistralmedium3-5": {
   "slug": "mistral-medium-3-5",
-  "hash": "10f5e698ad",
-  "changed": "2026-12-23"
+  "hash": "ee37d90715",
+  "changed": "2026-12-24"
  },
  "qwen3-6-35ba3b": {
   "slug": "qwen-3-6-35b-a3b",
-  "hash": "a391348265",
-  "changed": "2026-12-22"
+  "hash": "21ad891431",
+  "changed": "2026-12-24"
  },
  "gemma4-31bit": {
   "slug": "gemma-4-31b-it",
-  "hash": "512d3435d7",
-  "changed": "2026-12-23"
+  "hash": "b7b9f122d5",
+  "changed": "2026-12-24"
  },
  "glm4-6": {
   "slug": "glm-4-6",
-  "hash": "04809d73db",
-  "changed": "2026-12-23"
+  "hash": "05263078ce",
+  "changed": "2026-12-24"
  },
  "grok4fast": {
   "slug": "grok-4-fast",
-  "hash": "ae55d0824a",
-  "changed": "2026-12-23"
+  "hash": "335fb228de",
+  "changed": "2026-12-24"
  },
  "gemini2-5flashjun2025": {
   "slug": "gemini-2-5-flash-jun-2025",
-  "hash": "112ab4987c",
-  "changed": "2026-12-23"
+  "hash": "c12c5d93df",
+  "changed": "2026-12-24"
  },
  "o1preview": {
   "slug": "o1-preview",
-  "hash": "c2071a56e3",
-  "changed": "2026-12-23"
+  "hash": "3e005f865c",
+  "changed": "2026-12-24"
  },
  "gemini2-5flashlitejun2025": {
   "slug": "gemini-2-5-flash-lite-jun-2025",
-  "hash": "c42201b031",
-  "changed": "2026-12-23"
+  "hash": "c194985efd",
+  "changed": "2026-12-24"
  },
  "qwen3-30ba3binstructjul2025": {
   "slug": "qwen3-30b-a3b-instruct-jul-2025",
-  "hash": "0bf7b011a7",
-  "changed": "2026-12-22"
+  "hash": "9d3c2bad94",
+  "changed": "2026-12-24"
  },
  "qwen3coder480ba35b": {
   "slug": "qwen3-coder-480b-a35b",
@@ -776,48 +776,48 @@
  },
  "deepseekr1": {
   "slug": "deepseek-r1",
-  "hash": "42e2597868",
-  "changed": "2026-12-23"
+  "hash": "338b9d27a0",
+  "changed": "2026-12-24"
  },
  "qwen3-5-35ba3b": {
   "slug": "qwen3-5-35b-a3b",
-  "hash": "1712f44c4e",
-  "changed": "2026-12-23"
+  "hash": "3a8af5e067",
+  "changed": "2026-12-24"
  },
  "claudehaiku4-5": {
   "slug": "claude-haiku-4-5",
-  "hash": "d51fe580e2",
-  "changed": "2026-12-23"
+  "hash": "e807b09697",
+  "changed": "2026-12-24"
  },
  "trinitylargethinking": {
   "slug": "trinity-large-thinking",
-  "hash": "8efaca22be",
-  "changed": "2026-12-22"
+  "hash": "bff4702663",
+  "changed": "2026-12-24"
  },
  "gemini2-0flashfeb2025": {
   "slug": "gemini-2-0-flash-feb-2025",
-  "hash": "6bdd2a223b",
-  "changed": "2026-12-23"
+  "hash": "af4cd15095",
+  "changed": "2026-12-24"
  },
  "gpt5nano": {
   "slug": "gpt-5-nano",
-  "hash": "f7364b2067",
-  "changed": "2026-12-23"
+  "hash": "7cfa602087",
+  "changed": "2026-12-24"
  },
  "mimov2flash": {
   "slug": "mimo-v2-flash",
-  "hash": "6d290aafab",
-  "changed": "2026-12-23"
+  "hash": "9d8715844f",
+  "changed": "2026-12-24"
  },
  "deepseekv3mar2025": {
   "slug": "deepseek-v3-mar-2025",
-  "hash": "9e29153cc7",
-  "changed": "2026-12-23"
+  "hash": "adf95e71b6",
+  "changed": "2026-12-24"
  },
  "minimaxm2": {
   "slug": "minimax-m2",
-  "hash": "d5648a4bb7",
-  "changed": "2026-12-23"
+  "hash": "3c8dde6be6",
+  "changed": "2026-12-24"
  },
  "mercury2-5": {
   "slug": "mercury-2-5",
@@ -826,23 +826,23 @@
  },
  "claude3-5sonnetoctober2024": {
   "slug": "claude-3-5-sonnet-october-2024",
-  "hash": "1d93b23f3c",
-  "changed": "2026-12-23"
+  "hash": "c09c516503",
+  "changed": "2026-12-24"
  },
  "qwen3-235ba22binstructjul2025": {
   "slug": "qwen3-235b-a22b-instruct-jul-2025",
-  "hash": "5c7e7d2e23",
-  "changed": "2026-12-23"
+  "hash": "4b5e670ac3",
+  "changed": "2026-12-24"
  },
  "mistrallarge3": {
   "slug": "mistral-large-3",
-  "hash": "b997b814dd",
-  "changed": "2026-12-23"
+  "hash": "e01a9ae5fc",
+  "changed": "2026-12-24"
  },
  "o3mini": {
   "slug": "o3-mini",
-  "hash": "b4b3bb0748",
-  "changed": "2026-12-23"
+  "hash": "007645c9b4",
+  "changed": "2026-12-24"
  },
  "mistralsmall4": {
   "slug": "mistral-small-4",
@@ -851,18 +851,18 @@
  },
  "mercury2": {
   "slug": "mercury-2",
-  "hash": "8dde727454",
-  "changed": "2026-12-23"
+  "hash": "3d03744293",
+  "changed": "2026-12-24"
  },
  "qwen3-32b": {
   "slug": "qwen3-32b",
-  "hash": "7c4563794a",
-  "changed": "2026-12-22"
+  "hash": "d269e45f70",
+  "changed": "2026-12-24"
  },
  "claude3-5sonnet": {
   "slug": "claude-3-5-sonnet",
-  "hash": "f3951b257d",
-  "changed": "2026-12-23"
+  "hash": "b5a49ed230",
+  "changed": "2026-12-24"
  },
  "qwen3-30ba3bthinkingjul2025": {
   "slug": "qwen3-30b-a3b-thinking-jul-2025",
@@ -871,38 +871,38 @@
  },
  "gpt4omay2024": {
   "slug": "gpt-4o-may-2024",
-  "hash": "b929f6ce45",
-  "changed": "2026-12-22"
+  "hash": "2eaf0172f2",
+  "changed": "2026-12-24"
  },
  "qwen3-30ba3b": {
   "slug": "qwen3-30b-a3b",
-  "hash": "92fd6642d1",
-  "changed": "2026-12-22"
+  "hash": "e14cba36b7",
+  "changed": "2026-12-24"
  },
  "deepseekv3": {
   "slug": "deepseek-v3",
-  "hash": "8eeccd2e67",
-  "changed": "2026-12-23"
+  "hash": "157085702f",
+  "changed": "2026-12-24"
  },
  "gemini1-5prosept2024": {
   "slug": "gemini-1-5-pro-sept-2024",
-  "hash": "03d83ca69e",
-  "changed": "2026-12-23"
+  "hash": "e98e8b2c05",
+  "changed": "2026-12-24"
  },
  "gpt4-1": {
   "slug": "gpt-4-1",
-  "hash": "30eeee4c0a",
-  "changed": "2026-12-23"
+  "hash": "433f784ed6",
+  "changed": "2026-12-24"
  },
  "o1mini": {
   "slug": "o1-mini",
-  "hash": "234be4e113",
-  "changed": "2026-12-23"
+  "hash": "7f62b99496",
+  "changed": "2026-12-24"
  },
  "gemini1-5flashsep2024": {
   "slug": "gemini-1-5-flash-sep-2024",
-  "hash": "8109c2cc5b",
-  "changed": "2026-12-22"
+  "hash": "b39bcfa6ca",
+  "changed": "2026-12-24"
  },
  "qwen3-14b": {
   "slug": "qwen3-14b",
@@ -911,23 +911,23 @@
  },
  "mistralsmall3-2": {
   "slug": "mistral-small-3-2",
-  "hash": "2773fdc7fb",
-  "changed": "2026-12-22"
+  "hash": "f08f560766",
+  "changed": "2026-12-24"
  },
  "gemini1-5promay2024": {
   "slug": "gemini-1-5-pro-may-2024",
-  "hash": "6f49205c5c",
-  "changed": "2026-12-22"
+  "hash": "a1f44d2265",
+  "changed": "2026-12-24"
  },
  "mistralmedium3-1": {
   "slug": "mistral-medium-3-1",
-  "hash": "f3b28c14a8",
-  "changed": "2026-12-23"
+  "hash": "ad42d00cf0",
+  "changed": "2026-12-24"
  },
  "magistralsmall1-2": {
   "slug": "magistral-small-1-2",
-  "hash": "7ff9288a97",
-  "changed": "2026-12-22"
+  "hash": "d6dd56b0f3",
+  "changed": "2026-12-24"
  },
  "qwen3-5-9b": {
   "slug": "qwen3-5-9b",
@@ -936,93 +936,93 @@
  },
  "gptoss120b": {
   "slug": "gpt-oss-120b",
-  "hash": "81aa598549",
-  "changed": "2026-12-23"
+  "hash": "da85684726",
+  "changed": "2026-12-24"
  },
  "gemma3-27b": {
   "slug": "gemma-3-27b",
-  "hash": "6cf69fe8b5",
-  "changed": "2026-12-22"
+  "hash": "5594b1625f",
+  "changed": "2026-12-24"
  },
  "gpt4jun2023": {
   "slug": "gpt-4-jun-2023",
-  "hash": "0d2b9d77c7",
-  "changed": "2026-12-22"
+  "hash": "58f91a68f4",
+  "changed": "2026-12-24"
  },
  "llama3-1-70b": {
   "slug": "llama-3-1-70b",
-  "hash": "10aabc3b5e",
-  "changed": "2026-12-22"
+  "hash": "2b8ba54c8b",
+  "changed": "2026-12-24"
  },
  "qwen2-5-72b": {
   "slug": "qwen2-5-72b",
-  "hash": "a6917667b7",
-  "changed": "2026-12-22"
+  "hash": "251cb30544",
+  "changed": "2026-12-24"
  },
  "claude3-5haiku": {
   "slug": "claude-3-5-haiku",
-  "hash": "5aa578a9d6",
-  "changed": "2026-12-22"
+  "hash": "56897e6971",
+  "changed": "2026-12-24"
  },
  "gpt4-1mini": {
   "slug": "gpt-4-1-mini",
-  "hash": "34f0c2d06d",
-  "changed": "2026-12-23"
+  "hash": "308f2505fe",
+  "changed": "2026-12-24"
  },
  "mistralsmall3-1": {
   "slug": "mistral-small-3-1",
-  "hash": "4c274bb3eb",
-  "changed": "2026-12-22"
+  "hash": "312e3a9686",
+  "changed": "2026-12-24"
  },
  "llama3-3-70b": {
   "slug": "llama-3-3-70b",
-  "hash": "ca139d5938",
-  "changed": "2026-12-23"
+  "hash": "ba89140499",
+  "changed": "2026-12-24"
  },
  "gptoss20b": {
   "slug": "gpt-oss-20b",
-  "hash": "6f4d65c981",
-  "changed": "2026-12-23"
+  "hash": "9c213a6f69",
+  "changed": "2026-12-24"
  },
  "llama4scout": {
   "slug": "llama-4-scout",
-  "hash": "5ecdd407e0",
-  "changed": "2026-12-23"
+  "hash": "7ec219bd13",
+  "changed": "2026-12-24"
  },
  "gpt4turbonov2023": {
   "slug": "gpt-4-turbo-nov-2023",
-  "hash": "c4e1d820b9",
-  "changed": "2026-12-22"
+  "hash": "d8eba59956",
+  "changed": "2026-12-24"
  },
  "gemini1-5flashmay2024": {
   "slug": "gemini-1-5-flash-may-2024",
-  "hash": "a5fcaffadd",
-  "changed": "2026-12-22"
+  "hash": "4cbf1ac89a",
+  "changed": "2026-12-24"
  },
  "llama4maverick": {
   "slug": "llama-4-maverick",
-  "hash": "91c9934e49",
-  "changed": "2026-12-23"
+  "hash": "2384d9f675",
+  "changed": "2026-12-24"
  },
  "qwen3-8b": {
   "slug": "qwen3-8b",
-  "hash": "3ab0db96f4",
-  "changed": "2026-12-22"
+  "hash": "cd1283b0a4",
+  "changed": "2026-12-24"
  },
  "claude3opus": {
   "slug": "claude-3-opus",
-  "hash": "7bd8a19d48",
-  "changed": "2026-12-23"
+  "hash": "0153f126f8",
+  "changed": "2026-12-24"
  },
  "gemma2-27b": {
   "slug": "gemma-2-27b",
-  "hash": "87d9009604",
-  "changed": "2026-12-22"
+  "hash": "8aa8acad56",
+  "changed": "2026-12-24"
  },
  "gpt4oaug2024": {
   "slug": "gpt-4o-aug-2024",
-  "hash": "222dc41bbf",
-  "changed": "2026-12-23"
+  "hash": "b158d0d7d7",
+  "changed": "2026-12-24"
  },
  "gemini1-5flash8b": {
   "slug": "gemini-1-5-flash-8b",
@@ -1031,53 +1031,53 @@
  },
  "gpt4turboapr2024": {
   "slug": "gpt-4-turbo-apr-2024",
-  "hash": "e5ba5d15c1",
-  "changed": "2026-12-23"
+  "hash": "e80a425b5d",
+  "changed": "2026-12-24"
  },
  "claude3sonnet": {
   "slug": "claude-3-sonnet",
-  "hash": "3e191cf47a",
-  "changed": "2026-12-22"
+  "hash": "58782ddf34",
+  "changed": "2026-12-24"
  },
  "gemma3-12b": {
   "slug": "gemma-3-12b",
-  "hash": "bc9fd60856",
-  "changed": "2026-12-22"
+  "hash": "1026dd1154",
+  "changed": "2026-12-24"
  },
  "gemma3-4b": {
   "slug": "gemma-3-4b",
-  "hash": "1d5e552391",
-  "changed": "2026-12-22"
+  "hash": "173c09523e",
+  "changed": "2026-12-24"
  },
  "claude3haiku": {
   "slug": "claude-3-haiku",
-  "hash": "99eefec9a8",
-  "changed": "2026-12-22"
+  "hash": "b5e879b591",
+  "changed": "2026-12-24"
  },
  "gpt4omini": {
   "slug": "gpt-4o-mini",
-  "hash": "9853ca982c",
-  "changed": "2026-12-23"
+  "hash": "7638f01429",
+  "changed": "2026-12-24"
  },
  "gpt4-1nano": {
   "slug": "gpt-4-1-nano",
-  "hash": "3868a26ed8",
-  "changed": "2026-12-23"
+  "hash": "ef49867a48",
+  "changed": "2026-12-24"
  },
  "llama3-1-8b": {
   "slug": "llama-3-1-8b",
-  "hash": "13620919c2",
-  "changed": "2026-12-22"
+  "hash": "c3348b2810",
+  "changed": "2026-12-24"
  },
  "gpt4onov2024": {
   "slug": "gpt-4o-nov-2024",
-  "hash": "386bb1ae2d",
-  "changed": "2026-12-23"
+  "hash": "42d301744b",
+  "changed": "2026-12-24"
  },
  "gpt3-5turbojan2024": {
   "slug": "gpt-3-5-turbo-jan-2024",
-  "hash": "479f7c04ef",
-  "changed": "2026-12-22"
+  "hash": "2ed1398942",
+  "changed": "2026-12-24"
  },
  "ergo1-0": {
   "slug": "ergo-1-0",
@@ -1086,23 +1086,23 @@
  },
  "glm5-4": {
   "slug": "glm-5-4",
-  "hash": "d4e64f5d94",
-  "changed": "2026-12-23"
+  "hash": "0839f5864b",
+  "changed": "2026-12-24"
  },
  "minimaxm4": {
   "slug": "minimax-m4",
-  "hash": "8345ba5355",
-  "changed": "2026-12-23"
+  "hash": "1f0b552e38",
+  "changed": "2026-12-24"
  },
  "amazonergo": {
   "slug": "amazon-ergo",
-  "hash": "42ee060584",
-  "changed": "2026-12-23"
+  "hash": "0413045926",
+  "changed": "2026-12-24"
  },
  "qwen4-35ba3b": {
   "slug": "qwen4-35b-a3b",
-  "hash": "691e18cfc3",
-  "changed": "2026-12-23"
+  "hash": "33e38c0189",
+  "changed": "2026-12-24"
  },
  "gpt5-6solpro": {
   "slug": "gpt-5-6-sol-pro",
@@ -1111,23 +1111,23 @@
  },
  "museember1-1": {
   "slug": "muse-ember-1-1",
-  "hash": "3d48c92394",
-  "changed": "2026-12-23"
+  "hash": "dadd43de17",
+  "changed": "2026-12-24"
  },
  "tencenthy4": {
   "slug": "tencent-hy4",
-  "hash": "715b8daad0",
-  "changed": "2026-12-23"
+  "hash": "cb73bed4ea",
+  "changed": "2026-12-24"
  },
  "commandrplus": {
   "slug": "command-r-plus",
-  "hash": "07c6ed4ac8",
-  "changed": "2026-12-23"
+  "hash": "6dd6cbfb5b",
+  "changed": "2026-12-24"
  },
  "gpt6-3astra": {
   "slug": "gpt-6-3-astra",
-  "hash": "b750d5ae30",
-  "changed": "2026-12-23"
+  "hash": "d629c10064",
+  "changed": "2026-12-24"
  },
  "musewonderfull": {
   "slug": "muse-wonder-full",
@@ -1181,13 +1181,13 @@
  },
  "mimov2pro": {
   "slug": "mimo-v2-pro",
-  "hash": "c598674087",
-  "changed": "2026-12-23"
+  "hash": "b0b5abcf3e",
+  "changed": "2026-12-24"
  },
  "gemini2-5flashsep2025": {
   "slug": "gemini-2-5-flash-sep-2025",
-  "hash": "1fb47c06cd",
-  "changed": "2026-12-22"
+  "hash": "f06fc840ed",
+  "changed": "2026-12-24"
  },
  "glm4-7flash": {
   "slug": "glm-4-7-flash",
@@ -1196,8 +1196,8 @@
  },
  "kimik2sep2025": {
   "slug": "kimi-k2-sep-2025",
-  "hash": "7a38a25732",
-  "changed": "2026-12-23"
+  "hash": "0b506f5bc7",
+  "changed": "2026-12-24"
  },
  "glm4-5air": {
   "slug": "glm-4-5-air",
@@ -1206,28 +1206,28 @@
  },
  "gemini2-5flashmay2025": {
   "slug": "gemini-2-5-flash-may-2025",
-  "hash": "ce754b8c69",
-  "changed": "2026-12-23"
+  "hash": "2c1f2a5f02",
+  "changed": "2026-12-24"
  },
  "kimik2jul2025": {
   "slug": "kimi-k2-jul-2025",
-  "hash": "45d0452db1",
-  "changed": "2026-12-23"
+  "hash": "635892e97a",
+  "changed": "2026-12-24"
  },
  "grok3": {
   "slug": "grok-3",
-  "hash": "e2a24af85f",
-  "changed": "2026-12-23"
+  "hash": "8628459d21",
+  "changed": "2026-12-24"
  },
  "grok3mini": {
   "slug": "grok-3-mini",
-  "hash": "0b92cba3f1",
-  "changed": "2026-12-23"
+  "hash": "b2b449342d",
+  "changed": "2026-12-24"
  },
  "nemotron3super": {
   "slug": "nemotron-3-super",
-  "hash": "7a53c0460c",
-  "changed": "2026-12-23"
+  "hash": "2c0765d36c",
+  "changed": "2026-12-24"
  },
  "gemini2-5flashlitesep2025": {
   "slug": "gemini-2-5-flash-lite-sep-2025",
@@ -1236,8 +1236,8 @@
  },
  "gemini2-5flashapr2025": {
   "slug": "gemini-2-5-flash-apr-2025",
-  "hash": "359c41afdd",
-  "changed": "2026-12-22"
+  "hash": "08139fd55a",
+  "changed": "2026-12-24"
  },
  "flintq4-1gguf": {
   "slug": "flint-q4-1-gguf",
@@ -1271,8 +1271,8 @@
  },
  "mistralmedium3": {
   "slug": "mistral-medium-3",
-  "hash": "e69838f7c2",
-  "changed": "2026-12-22"
+  "hash": "765eeae9d5",
+  "changed": "2026-12-24"
  },
  "nemotron3-5lightning": {
   "slug": "nemotron-3-5-lightning",
@@ -1291,38 +1291,38 @@
  },
  "lagunam1": {
   "slug": "laguna-m-1",
-  "hash": "f44fe586f1",
-  "changed": "2026-12-22"
+  "hash": "8e79057496",
+  "changed": "2026-12-24"
  },
  "llama3-1-405b": {
   "slug": "llama-3-1-405b",
-  "hash": "a7e77f856f",
-  "changed": "2026-12-23"
+  "hash": "51a9301675",
+  "changed": "2026-12-24"
  },
  "lagunaxs2": {
   "slug": "laguna-xs-2",
-  "hash": "1f5171da09",
-  "changed": "2026-12-22"
+  "hash": "fbace9e838",
+  "changed": "2026-12-24"
  },
  "mistrallarge2jul2024": {
   "slug": "mistral-large-2-jul-2024",
-  "hash": "f209a07039",
-  "changed": "2026-12-23"
+  "hash": "8d1a5d19ba",
+  "changed": "2026-12-24"
  },
  "grok2dec2024": {
   "slug": "grok-2-dec-2024",
-  "hash": "b637ae5d92",
-  "changed": "2026-12-23"
+  "hash": "de99978086",
+  "changed": "2026-12-24"
  },
  "coherecommanda": {
   "slug": "cohere-command-a",
-  "hash": "f3e9d64997",
-  "changed": "2026-12-22"
+  "hash": "10ad979380",
+  "changed": "2026-12-24"
  },
  "mistrallarge2nov2024": {
   "slug": "mistral-large-2-nov-2024",
-  "hash": "77bbbca829",
-  "changed": "2026-12-22"
+  "hash": "14e56db2a1",
+  "changed": "2026-12-24"
  },
  "magistralmedium1-2": {
   "slug": "magistral-medium-1-2",
@@ -1331,13 +1331,13 @@
  },
  "phi4": {
   "slug": "phi-4",
-  "hash": "c42b7e3ec3",
-  "changed": "2026-12-22"
+  "hash": "d096e5facc",
+  "changed": "2026-12-24"
  },
  "llama3-70b": {
   "slug": "llama-3-70b",
-  "hash": "4466ce47e4",
-  "changed": "2026-12-22"
+  "hash": "9e27b115d6",
+  "changed": "2026-12-24"
  },
  "gpt4mar2023": {
   "slug": "gpt-4-mar-2023",
@@ -1366,58 +1366,58 @@
  },
  "llama3-2-90b": {
   "slug": "llama-3-2-90b",
-  "hash": "7fbcfd5e96",
-  "changed": "2026-12-22"
+  "hash": "2409ff4346",
+  "changed": "2026-12-24"
  },
  "claude2-1": {
   "slug": "claude-2-1",
-  "hash": "3ba83fa389",
-  "changed": "2026-12-22"
+  "hash": "edf43c7969",
+  "changed": "2026-12-24"
  },
  "mixtral8x22b": {
   "slug": "mixtral-8x22b",
-  "hash": "85ab34a11e",
-  "changed": "2026-12-22"
+  "hash": "38dcdb9f8d",
+  "changed": "2026-12-24"
  },
  "qwen2-5-7b": {
   "slug": "qwen2-5-7b",
-  "hash": "e2ef56f67b",
-  "changed": "2026-12-22"
+  "hash": "760bdbfb9d",
+  "changed": "2026-12-24"
  },
  "llama3-8b": {
   "slug": "llama-3-8b",
-  "hash": "4254f3c4f4",
-  "changed": "2026-12-22"
+  "hash": "b6090d2413",
+  "changed": "2026-12-24"
  },
  "mixtral8x7b": {
   "slug": "mixtral-8x7b",
-  "hash": "07618a923f",
-  "changed": "2026-12-22"
+  "hash": "ede448e840",
+  "changed": "2026-12-24"
  },
  "llama3-2-11b": {
   "slug": "llama-3-2-11b",
-  "hash": "4f66c5d2dd",
-  "changed": "2026-12-22"
+  "hash": "db8f4660b6",
+  "changed": "2026-12-24"
  },
  "llama2-70b": {
   "slug": "llama-2-70b",
-  "hash": "fe10139f53",
-  "changed": "2026-12-22"
+  "hash": "52c85e3e83",
+  "changed": "2026-12-24"
  },
  "llama3-2-1b": {
   "slug": "llama-3-2-1b",
-  "hash": "5404f280e9",
-  "changed": "2026-12-22"
+  "hash": "eee40051da",
+  "changed": "2026-12-24"
  },
  "deepseekv4-1flash1214": {
   "slug": "deepseek-v4-1-flash-1214",
-  "hash": "f08343c403",
-  "changed": "2026-12-23"
+  "hash": "28a514036d",
+  "changed": "2026-12-24"
  },
  "hy4flash": {
   "slug": "hy4-flash",
-  "hash": "bc364e9d89",
-  "changed": "2026-12-23"
+  "hash": "85fbbd2437",
+  "changed": "2026-12-24"
  },
  "gemma4-31bitqat": {
   "slug": "gemma-4-31b-it-qat",
@@ -1426,18 +1426,18 @@
  },
  "geminihelium": {
   "slug": "gemini-helium",
-  "hash": "46d9bba767",
-  "changed": "2026-12-23"
+  "hash": "32d4f5f8a8",
+  "changed": "2026-12-24"
  },
  "mistral5flashpreview": {
   "slug": "mistral-5-flash-preview",
-  "hash": "b0c758b4ea",
-  "changed": "2026-12-23"
+  "hash": "1954d1f69d",
+  "changed": "2026-12-24"
  },
  "mistral5nanopreview": {
   "slug": "mistral-5-nano-preview",
-  "hash": "94845fb56c",
-  "changed": "2026-12-23"
+  "hash": "984386eb7e",
+  "changed": "2026-12-24"
  },
  "museglimmer1-5": {
   "slug": "muse-glimmer-1-5",
@@ -1456,12 +1456,12 @@
  },
  "claudeopus5-6": {
   "slug": "claude-opus-5-6",
-  "hash": "17b4d94532",
-  "changed": "2026-12-23"
+  "hash": "3576729f15",
+  "changed": "2026-12-24"
  },
  "claudesonnet5-6": {
   "slug": "claude-sonnet-5-6",
-  "hash": "d90d7cd2ee",
-  "changed": "2026-12-23"
+  "hash": "e65c257eef",
+  "changed": "2026-12-24"
  }
 }
